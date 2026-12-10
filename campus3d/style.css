@@ -1,0 +1,1016 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: #e9dfd1;
+  font-family: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+  color: #3a2e25;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#app {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+
+#app:active {
+  cursor: grabbing;
+}
+
+.speed-lines-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 8;
+  pointer-events: none;
+  opacity: 0;
+}
+
+.hud-panel {
+  position: fixed;
+  top: 16px;
+  left: 16px;
+  z-index: 10;
+  max-width: 292px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: rgba(255, 250, 242, 0.94);
+  border: 1px solid rgba(139, 94, 60, 0.22);
+  box-shadow: 0 10px 28px rgba(66, 45, 28, 0.14);
+  pointer-events: none;
+}
+
+.hud-badge {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fffaf2;
+  background: #9f4a36;
+  padding: 3px 9px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.hud-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: #2f241c;
+  margin-bottom: 8px;
+}
+
+.hud-controls {
+  list-style: none;
+  font-size: 12px;
+  line-height: 1.65;
+  color: #5b4a3c;
+}
+
+.hud-controls kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  margin: 0 1px;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  color: #3a2e25;
+  background: #f3eadc;
+  border: 1px solid #d5c4ae;
+  border-radius: 4px;
+  box-shadow: 0 1px 0 #cbb69c;
+}
+
+.progress-box {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed rgba(139, 94, 60, 0.25);
+}
+
+.progress-box.hidden,
+.minimap-legend.hidden {
+  display: none;
+}
+
+.progress-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  color: #4f3d2f;
+  margin-bottom: 5px;
+}
+
+.progress-done {
+  color: #2c8a60;
+  font-size: 11px;
+}
+
+.progress-done.hidden {
+  display: none;
+}
+
+.progress-track {
+  width: 100%;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(139, 94, 60, 0.16);
+  overflow: hidden;
+}
+
+.progress-fill {
+  width: 0%;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #e59a3a, #38b37e);
+  transition: width 0.35s ease;
+}
+
+.hud-coords {
+  margin-top: 8px;
+  padding-top: 6px;
+  border-top: 1px dashed rgba(139, 94, 60, 0.2);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  color: #786250;
+}
+
+.top-right-stack {
+  position: fixed;
+  top: 16px;
+  right: 16px;
+  z-index: 15;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.top-right-stack > * {
+  pointer-events: auto;
+}
+
+.view-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.mode-switch {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(255, 250, 242, 0.94);
+  border: 1px solid rgba(139, 94, 60, 0.24);
+  box-shadow: 0 6px 18px rgba(66, 45, 28, 0.14);
+}
+
+.toolbar-btn {
+  appearance: none;
+  border: 1px solid rgba(139, 94, 60, 0.28);
+  background: rgba(255, 250, 242, 0.92);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #3a2e25;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 8px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(66, 45, 28, 0.14);
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+
+.toolbar-btn:hover {
+  transform: translateY(-1px);
+  background: #fffdf9;
+}
+
+.toolbar-btn.active {
+  background: #9f4a36;
+  color: #fffaf2;
+  border-color: #843a29;
+}
+
+.mode-switch .toolbar-btn {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  padding: 7px 12px;
+}
+
+.mode-switch .toolbar-btn:hover {
+  transform: none;
+  background: rgba(159, 74, 54, 0.12);
+}
+
+.mode-switch .toolbar-btn.active {
+  background: #9f4a36;
+  color: #fffaf2;
+}
+
+.toolbar-btn.hidden {
+  display: none;
+}
+
+.minimap-card {
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(255, 250, 242, 0.94);
+  border: 1px solid rgba(139, 94, 60, 0.24);
+  box-shadow: 0 10px 26px rgba(66, 45, 28, 0.15);
+}
+
+.minimap-header {
+  font-size: 11px;
+  font-weight: 700;
+  color: #5b4a3c;
+  margin-bottom: 5px;
+  text-align: center;
+}
+
+#minimap-canvas {
+  display: block;
+  width: 166px;
+  height: 200px;
+  border-radius: 8px;
+  border: 1px solid rgba(139, 94, 60, 0.22);
+}
+
+.minimap-legend {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 5px;
+  font-size: 10.5px;
+  color: #6b5848;
+}
+
+.dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.dot-amber {
+  background: #f0a538;
+}
+
+.dot-green {
+  background: #38b37e;
+}
+
+.interact-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: 34px;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(240, 165, 56, 0.55);
+  background: rgba(47, 36, 28, 0.9);
+  color: #fffaf2;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(32, 22, 14, 0.3);
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+
+.interact-prompt:hover {
+  transform: translateX(-50%) translateY(-2px);
+}
+
+.interact-prompt.hidden {
+  display: none;
+}
+
+.prompt-key {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #f0a538;
+  color: #2f241c;
+  font-weight: 800;
+  font-size: 13px;
+}
+
+.climb-prompt,
+.climb-prompt:hover {
+  left: 0;
+  top: 0;
+  bottom: auto;
+  border-color: rgba(212, 74, 56, 0.75);
+  transform: translate(var(--use-x, 0px), var(--use-y, 0px)) translate(-50%, calc(-100% - 8px));
+  pointer-events: auto;
+  z-index: 21;
+}
+
+.climb-prompt .prompt-key {
+  background: #d44a38;
+  color: #fffaf2;
+}
+
+.shoot-prompt {
+  border-color: rgba(235, 101, 36, 0.85);
+}
+
+.shoot-prompt .prompt-key {
+  background: #eb6524;
+  color: #fffaf2;
+}
+
+.shoot-toast {
+  position: fixed;
+  top: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(47, 36, 28, 0.92);
+  border: 2px solid #eb6524;
+  color: #fffaf2;
+  font-size: 15px;
+  font-weight: 700;
+  box-shadow: 0 10px 28px rgba(32, 22, 14, 0.28);
+}
+
+.shoot-toast.hidden,
+.power-meter.hidden {
+  display: none;
+}
+
+.power-meter {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.power-track {
+  position: relative;
+  width: 12px;
+  height: 112px;
+  border-radius: 999px;
+  background: rgba(32, 22, 14, 0.45);
+  border: 1.5px solid rgba(255, 250, 242, 0.8);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.power-sweet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 18%;
+  border-bottom: 2px dashed rgba(255, 255, 255, 0.85);
+  background: rgba(125, 255, 107, 0.22);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.power-fill {
+  width: 100%;
+  height: 0%;
+  border-radius: 999px;
+  background: linear-gradient(0deg, #e34a36 0%, #f2b749 55%, #43d97c 100%);
+}
+
+.scold-dialog {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  z-index: 45;
+  width: min(92vw, 480px);
+  padding: 18px 20px;
+  border-radius: 16px;
+  background: rgba(255, 250, 242, 0.96);
+  border: 2px solid #b53d2e;
+  box-shadow: 0 16px 42px rgba(42, 24, 16, 0.36);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.scold-dialog.hidden {
+  display: none;
+}
+
+.scold-badge {
+  font-size: 12px;
+  font-weight: 800;
+  color: #fffaf2;
+  background: #b53d2e;
+  padding: 3px 10px;
+  border-radius: 999px;
+}
+
+.scold-text {
+  font-size: 15px;
+  line-height: 1.65;
+  font-weight: 600;
+  color: #2f241c;
+}
+
+.scold-dialog .modal-btn {
+  align-self: flex-end;
+}
+
+.joystick-wrap {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  z-index: 18;
+  touch-action: none;
+}
+
+.joystick-wrap.hidden {
+  display: none;
+}
+
+.joystick-base {
+  position: relative;
+  width: 114px;
+  height: 114px;
+  border-radius: 50%;
+  background: rgba(255, 250, 242, 0.45);
+  border: 2px solid rgba(139, 94, 60, 0.38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.joystick-knob {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: rgba(159, 74, 54, 0.88);
+  border: 2px solid #fffaf2;
+  box-shadow: 0 4px 12px rgba(47, 36, 28, 0.28);
+  pointer-events: none;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(34, 24, 17, 0.46);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 440px;
+  padding: 22px 24px;
+  border-radius: 18px;
+  background: #fffaf2;
+  border: 1px solid rgba(139, 94, 60, 0.28);
+  box-shadow: 0 20px 50px rgba(34, 24, 17, 0.32);
+}
+
+.modal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.modal-category {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #9f4a36;
+  background: rgba(159, 74, 54, 0.12);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.modal-visited {
+  font-size: 12px;
+  font-weight: 700;
+  color: #2c8a60;
+}
+
+.modal-title {
+  font-size: 22px;
+  font-weight: 800;
+  color: #2f241c;
+  margin-bottom: 10px;
+}
+
+.modal-summary {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #4f3d2f;
+  margin-bottom: 14px;
+}
+
+.modal-details {
+  padding-left: 18px;
+  margin-bottom: 18px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: #665242;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.modal-btn {
+  appearance: none;
+  border: none;
+  border-radius: 999px;
+  background: #9f4a36;
+  color: #fffaf2;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  padding: 10px 20px;
+  cursor: pointer;
+}
+
+.modal-btn:hover {
+  background: #b1543e;
+}
+
+.load-error {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  background: rgba(245, 238, 227, 0.96);
+}
+
+.load-error.hidden {
+  display: none;
+}
+
+.load-error h2 {
+  font-size: 20px;
+  margin-bottom: 8px;
+  color: #9f4a36;
+}
+
+.load-error p {
+  max-width: 420px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.load-error code {
+  background: #e9dccb;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+@media (max-width: 680px) {
+  .hud-panel {
+    max-width: 205px;
+    padding: 10px 12px;
+  }
+
+  .hud-title {
+    font-size: 14.5px;
+  }
+
+  .hud-controls {
+    font-size: 10.5px;
+  }
+
+  .minimap-card {
+    display: none;
+  }
+
+  .top-right-stack {
+    top: 12px;
+    right: 12px;
+  }
+
+  .mode-switch .toolbar-btn,
+  .toolbar-btn {
+    font-size: 11px;
+    padding: 6px 9px;
+  }
+
+  .interact-prompt {
+    bottom: 148px;
+    font-size: 13px;
+    padding: 8px 14px;
+  }
+}
+
+.ki-meter {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  z-index: 25;
+  width: min(260px, 72vw);
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: rgba(24, 20, 16, 0.82);
+  border: 1px solid rgba(255, 209, 71, 0.55);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  text-align: center;
+}
+
+.ki-meter.ssj {
+  border-color: #ffe147;
+  box-shadow: 0 0 22px rgba(255, 209, 56, 0.65);
+}
+
+.ki-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffe680;
+  margin-bottom: 5px;
+  letter-spacing: 0.4px;
+}
+
+.ki-track {
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  overflow: hidden;
+}
+
+.ki-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #ff9900, #ffe65c);
+  transition: width 0.05s linear;
+}
+
+.basketball-scoreboard {
+  position: fixed;
+  top: 16px;
+  left: 324px; /* 左上說明面板（max-width 292 + left 16）右側再留 16px */
+  z-index: 11;
+  min-width: 132px;
+  padding: 8px 14px 6px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #2b231d, #3e2e23);
+  border: 1px solid rgba(255, 169, 77, 0.55);
+  color: #fff6e8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(66, 45, 28, 0.22);
+  pointer-events: none;
+}
+
+.basketball-scoreboard.hidden {
+  display: none;
+}
+
+.scoreboard-title {
+  font-weight: 700;
+  font-size: 12.5px;
+  color: #ffd08a;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.scoreboard-score {
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  font-weight: 800;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  transform-origin: 50% 70%;
+}
+
+.scoreboard-score strong {
+  color: #ff9c42;
+  font-size: 56px;
+  line-height: 1.05;
+  text-shadow: 0 2px 10px rgba(255, 156, 66, 0.35);
+}
+
+.scoreboard-score small {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffd9ac;
+}
+
+.scoreboard-score.score-pop {
+  animation: scoreboard-pop 0.45s ease-out;
+}
+
+@keyframes scoreboard-pop {
+  0% { transform: scale(1); filter: brightness(1); }
+  30% { transform: scale(1.28); filter: brightness(1.5); }
+  100% { transform: scale(1); filter: brightness(1); }
+}
+
+@media (max-width: 680px) {
+  .basketball-scoreboard {
+    top: 98px; /* 手機版視角按鈕會換成兩列，記分板放在其下方 */
+    left: 233px; /* 手機版說明面板 max-width 205 + left 16 右側 */
+    min-width: 0;
+    padding: 5px 9px 3px;
+    border-radius: 10px;
+  }
+
+  .scoreboard-title {
+    font-size: 10px;
+  }
+
+  .scoreboard-score strong {
+    font-size: 34px;
+  }
+
+  .scoreboard-score small {
+    font-size: 11px;
+  }
+}
+
+/* 桌面不顯示底部望遠鏡提示；僅觸控裝置顯示右下角小按鈕 */
+.telescope-prompt {
+  left: auto;
+  right: 16px;
+  bottom: 16px;
+  transform: none;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border-color: rgba(74, 122, 181, 0.7);
+  background: rgba(32, 28, 26, 0.78);
+  font-size: 12px;
+  box-shadow: 0 4px 14px rgba(32, 22, 14, 0.22);
+}
+
+.telescope-prompt:hover {
+  transform: translateY(-1px);
+}
+
+.telescope-prompt .prompt-key {
+  width: 20px;
+  height: 20px;
+  font-size: 11px;
+  background: #3d6494;
+  color: #fffaf2;
+}
+
+.telescope-toast {
+  padding: 7px 14px;
+  border-color: #4a7ab5;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(47, 36, 28, 0.86);
+  box-shadow: 0 6px 16px rgba(32, 22, 14, 0.2);
+}
+
+
+/* 靠近望遠鏡時，「按 F 使用」浮在角色頭頂（由 JS 投影到螢幕座標） */
+.telescope-use-prompt,
+.telescope-use-prompt:hover {
+  left: 0;
+  top: 0;
+  bottom: auto;
+  border-color: rgba(74, 122, 181, 0.7);
+  transform: translate(var(--use-x, 0px), var(--use-y, 0px)) translate(-50%, calc(-100% - 8px));
+  pointer-events: auto;
+  z-index: 21;
+}
+
+.telescope-use-prompt:hover {
+  filter: brightness(1.08);
+}
+
+.telescope-use-prompt .prompt-key {
+  background: #3d6494;
+  color: #fffaf2;
+}
+
+/* 望遠鏡目鏡視野：全黑畫面＋圓形視場 */
+.telescope-view {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #000;
+}
+
+.telescope-view.hidden {
+  display: none;
+}
+
+body.telescope-viewing .hud-panel,
+body.telescope-viewing .top-right-stack,
+body.telescope-viewing .joystick-wrap,
+body.telescope-viewing .interact-prompt,
+body.telescope-viewing .ki-meter,
+body.telescope-viewing .power-meter,
+body.telescope-viewing .speed-lines-canvas {
+  visibility: hidden !important;
+}
+
+.telescope-stars {
+  position: absolute;
+  inset: 0;
+  background-color: #02040a;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1px 1px at 28% 72%, rgba(255,255,255,0.45), transparent),
+    radial-gradient(1.5px 1.5px at 40% 30%, rgba(210,230,255,0.8), transparent),
+    radial-gradient(1px 1px at 63% 14%, rgba(255,255,255,0.55), transparent),
+    radial-gradient(1px 1px at 81% 44%, rgba(255,255,255,0.4), transparent),
+    radial-gradient(1.5px 1.5px at 74% 78%, rgba(200,220,255,0.7), transparent),
+    radial-gradient(1px 1px at 8% 88%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(1px 1px at 52% 60%, rgba(255,255,255,0.35), transparent),
+    radial-gradient(2px 2px at 91% 22%, rgba(220,235,255,0.75), transparent),
+    radial-gradient(1px 1px at 18% 48%, rgba(255,255,255,0.4), transparent);
+  opacity: 0.9;
+}
+
+.telescope-eyepiece {
+  position: relative;
+  width: min(86vmin, 620px);
+  height: min(86vmin, 620px);
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 0 18px #0a0a0c, 0 0 0 22px #2a2a30, 0 0 80px rgba(0,0,0,0.9);
+  z-index: 1;
+  background: #07080c;
+}
+
+.telescope-eyepiece img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 18%;
+  transform-origin: center 18%;
+  /* 預設失焦，避免進入視野時閃過清晰畫面；對焦動畫結束後維持清晰 */
+  filter: blur(14px) brightness(1.16) contrast(0.84);
+  transform: scale(1.04);
+}
+
+.telescope-view.is-focusing .telescope-eyepiece img {
+  animation: telescope-focus-pull 3.4s linear both;
+}
+
+@keyframes telescope-focus-pull {
+  /* 前段 ease-out：大幅失焦慢慢拉近 */
+  0% {
+    filter: blur(14px) brightness(1.16) contrast(0.84);
+    transform: scale(1.04);
+  }
+  40% {
+    filter: blur(4.5px) brightness(1.08) contrast(0.91);
+    transform: scale(1.016);
+  }
+  72% {
+    filter: blur(0.4px) brightness(1.01) contrast(0.99);
+    transform: scale(1.002);
+  }
+  /* 先對到接近清晰，再微微過衝（像轉對焦環），最後停在清楚 */
+  78% {
+    filter: blur(0) brightness(1) contrast(1);
+    transform: scale(1);
+  }
+  88% {
+    filter: blur(2px) brightness(1.03) contrast(0.97);
+    transform: scale(1.005);
+  }
+  100% {
+    filter: blur(0) brightness(1) contrast(1);
+    transform: scale(1);
+  }
+}
+
+.telescope-vignette {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(0,0,0,0.35) 70%, rgba(0,0,0,0.92) 100%);
+}
+
+.telescope-leave-hint {
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  color: #e8e4d8;
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  text-shadow: 0 1px 6px #000;
+  pointer-events: none;
+}
+
+.telescope-view-close {
+  position: absolute;
+  top: 18px;
+  right: 18px;
+  z-index: 3;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.3);
+  background: rgba(20,20,24,0.75);
+  color: #fffaf2;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.telescope-view-close.hidden {
+  display: none;
+}
+
+/* 觔斗雲觸控按鈕（僅觸控裝置、空中或騎乘時顯示） */
+.nimbus-touch {
+  position: fixed;
+  right: 20px;
+  bottom: 150px;
+  z-index: 19;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  touch-action: none;
+}
+.nimbus-touch.hidden,
+.nimbus-btn.hidden {
+  display: none;
+}
+.nimbus-btn {
+  min-width: 56px;
+  height: 56px;
+  padding: 0 16px;
+  border-radius: 28px;
+  border: 2px solid #fffaf2;
+  background: rgba(240, 190, 40, 0.88);
+  color: #3a2a10;
+  font-size: 18px;
+  font-weight: 700;
+  font-family: inherit;
+  box-shadow: 0 4px 12px rgba(47, 36, 28, 0.3);
+  touch-action: none;
+  user-select: none;
+}
+.nimbus-summon {
+  font-size: 15px;
+}
