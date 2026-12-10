@@ -1,0 +1,868 @@
+{
+  "meta": {
+    "schoolName": "桃園市立平鎮高級中等學校",
+    "version": "114年版平面配置",
+    "spawn": {
+      "x": 6.0,
+      "z": 73.5,
+      "facingAngle": 3.14159
+    }
+  },
+  "base": {
+    "width": 171.0,
+    "depth": 207.0,
+    "thickness": 5.0,
+    "lotPolygon": [
+      [
+        -70.5,
+        91.5
+      ],
+      [
+        28.0,
+        88.5
+      ],
+      [
+        46.0,
+        83.6
+      ],
+      [
+        63.0,
+        84.0
+      ],
+      [
+        70.5,
+        -88.5
+      ],
+      [
+        -34.5,
+        -88.5
+      ],
+      [
+        -70.5,
+        -54.0
+      ]
+    ]
+  },
+  "grounds": [
+    {
+      "id": "front-plaza",
+      "name": "校前廣場",
+      "type": "asphalt",
+      "x": 15.75,
+      "z": 72.75,
+      "width": 64.5,
+      "depth": 30.0,
+      "zebraCrossing": {
+        "x": 5.5,
+        "zStart": 81.5,
+        "zEnd": 67.5,
+        "xTurnEnd": 23.5,
+        "width": 5.1
+      }
+    },
+    {
+      "id": "shuiyun-plaza",
+      "name": "水韻廣場",
+      "type": "shuiyun",
+      "x": -23.25,
+      "z": 69.0,
+      "width": 13.5,
+      "depth": 33.0
+    },
+    {
+      "id": "west-driveway",
+      "name": "羽松徑步道",
+      "type": "paving",
+      "x": -60.75,
+      "z": 0.0,
+      "width": 12.0,
+      "depth": 105.0
+    },
+    {
+      "id": "east-driveway",
+      "name": "綠光森林步道",
+      "type": "paving",
+      "x": 63.0,
+      "z": -6.0,
+      "width": 9.0,
+      "depth": 108.0
+    },
+    {
+      "id": "courtyard-heyuan",
+      "name": "和園",
+      "type": "garden",
+      "x": -21.75,
+      "z": -21.75,
+      "width": 43.5,
+      "depth": 16.5
+    },
+    {
+      "id": "courtyard-zhenxin",
+      "name": "鎮心園",
+      "type": "garden",
+      "x": -26.25,
+      "z": 9.0,
+      "width": 52.5,
+      "depth": 15.75
+    },
+    {
+      "id": "courtyard-admin-left",
+      "name": "庭園（南）",
+      "type": "garden",
+      "x": -21.0,
+      "z": 36.3,
+      "width": 42.0,
+      "depth": 9.75
+    },
+    {
+      "id": "courtyard-lvyi",
+      "name": "綠漪園",
+      "type": "garden",
+      "x": 22.75,
+      "z": -21.75,
+      "width": 24.5,
+      "depth": 16.5
+    },
+    {
+      "id": "courtyard-mid-right",
+      "name": "庭園（中）",
+      "type": "garden",
+      "x": 22.5,
+      "z": 9.0,
+      "width": 24.0,
+      "depth": 15.75
+    },
+    {
+      "id": "courtyard-chengxi",
+      "name": "成蹊園",
+      "type": "garden",
+      "x": 30.0,
+      "z": 36.3,
+      "width": 36.0,
+      "depth": 9.75
+    }
+  ],
+  "courts": [
+    {
+      "id": "solar-courts",
+      "name": "光電球場",
+      "x": 9.0,
+      "z": -70.5,
+      "width": 108.0,
+      "depth": 28.5,
+      "solarCanopy": {
+        "bays": 4,
+        "xStart": -39.0,
+        "xEnd": 51.0,
+        "zCenter": -70.5,
+        "depth": 24.75,
+        "height": 9.0
+      },
+      "subCourts": [
+        {
+          "x": -33.0,
+          "z": -70.5,
+          "w": 16.5,
+          "d": 22.5,
+          "kind": "basketball"
+        },
+        {
+          "x": -13.5,
+          "z": -70.5,
+          "w": 16.5,
+          "d": 22.5,
+          "kind": "basketball"
+        },
+        {
+          "x": 6.0,
+          "z": -70.5,
+          "w": 16.5,
+          "d": 22.5,
+          "kind": "basketball"
+        },
+        {
+          "x": 25.5,
+          "z": -70.5,
+          "w": 16.5,
+          "d": 22.5,
+          "kind": "basketball"
+        },
+        {
+          "x": 45.0,
+          "z": -70.5,
+          "w": 16.5,
+          "d": 22.5,
+          "kind": "basketball"
+        }
+      ],
+      "cornerCourts": {
+        "x": -53.25,
+        "z": -63.75,
+        "width": 14.25,
+        "depth": 14.25
+      }
+    }
+  ],
+  "buildings": [
+    {
+      "id": "admin-left",
+      "name": "行政大樓（西翼／輔導與行政）",
+      "category": "admin",
+      "x": -10.8,
+      "z": 48.75,
+      "width": 18.0,
+      "depth": 12.75,
+      "floors": 4,
+      "windowCols": 4,
+      "sideWindowCols": 3,
+      "shortTopWindows": true,
+      "wallColor": "#a84e3d",
+      "bandColor": "#e6dac8",
+      "roofType": "solar",
+      "frontHedge": true,
+      "backCorridorDepth": 3.5,
+      "collidable": true,
+      "modelUrl": null,
+      "description": "包含值夜室、會計室、人事室、輔導處、多功能教室與科技實驗室。"
+    },
+    {
+      "id": "admin-right",
+      "name": "行政大樓（東翼／總務與會議）",
+      "category": "admin",
+      "x": 23.55,
+      "z": 48.75,
+      "width": 19.5,
+      "depth": 12.75,
+      "floors": 4,
+      "windowCols": 4,
+      "sideWindowCols": 3,
+      "shortTopWindows": true,
+      "wallColor": "#a84e3d",
+      "bandColor": "#e6dac8",
+      "roofType": "solar",
+      "frontHedge": true,
+      "backCorridorDepth": 3.5,
+      "collidable": true,
+      "modelUrl": null,
+      "description": "包含總務處、多元教室、會議室與生活科技教室。"
+    },
+    {
+      "id": "main-lobby",
+      "name": "川廊大廳",
+      "category": "portico",
+      "x": 6.0,
+      "z": 53.5,
+      "width": 15.6,
+      "depth": 22.0,
+      "floors": 4,
+      "wallColor": "#a84c3b",
+      "bandColor": "#e6dac8",
+      "roofType": "gable-portico",
+      "passableArch": true,
+      "collidable": true,
+      "modelUrl": null,
+      "description": "學校正面門廳，二至四樓設有校長室與階梯教室，一樓挑高穿堂連接校前廣場與迎風川廊。"
+    },
+    {
+      "id": "gymnasium",
+      "name": "體育館",
+      "category": "gym",
+      "x": -47.5,
+      "z": 69.0,
+      "width": 27.0,
+      "depth": 32.0,
+      "floors": 3,
+      "height": 12.3,
+      "wallColor": "#9d503f",
+      "bandColor": "#dfd6c7",
+      "roofColor": "#4f8d88",
+      "roofType": "gym-solar",
+      "collidable": true,
+      "modelUrl": null,
+      "description": "大型室內綜合體育館（含地下室空間），屋頂設有大面積太陽光電板。"
+    },
+    {
+      "id": "guard-house",
+      "name": "警衛室",
+      "category": "facility",
+      "x": 24.5,
+      "z": 87.2,
+      "width": 12.6,
+      "depth": 5.6,
+      "rotationY": 0.08,
+      "floors": 1,
+      "height": 4.5,
+      "wallColor": "#a84e3d",
+      "bandColor": "#2a2d32",
+      "roofType": "angled-guardhouse",
+      "collidable": true,
+      "modelUrl": null,
+      "description": "校門口折角造型警衛室，含榮譽榜公告牆、玻璃警衛亭與懸挑深灰雨遮。"
+    },
+    {
+      "id": "gate-monument",
+      "name": "校門校名紀念柱",
+      "category": "facility",
+      "x": 45.5,
+      "z": 83.6,
+      "width": 4.0,
+      "depth": 4.0,
+      "rotationY": 0.1,
+      "floors": 1,
+      "height": 9.8,
+      "wallColor": "#a84e3d",
+      "bandColor": "#d8cfc1",
+      "roofType": "gate-monument",
+      "collidable": true,
+      "modelUrl": null,
+      "description": "正門右側代表性紅磚圓面校名柱，刻有「桃園市立平鎮高級中等學校」校名。"
+    },
+    {
+      "id": "wing-south-left",
+      "name": "高二／高三教學樓（南翼）",
+      "category": "academic",
+      "x": -21.75,
+      "z": 24.0,
+      "width": 46.5,
+      "depth": 12.75,
+      "floors": 5,
+      "wallColor": "#a85644",
+      "bandColor": "#ebe3d5",
+      "roofType": "solar",
+      "stairTower": {
+        "offsetX": -13.5,
+        "offsetZ": -6.9,
+        "w": 6.3,
+        "d": 3.3
+      },
+      "collidable": true,
+      "modelUrl": null,
+      "description": "1F–5F 普通班教室棟（201–210、301–314 班群）。"
+    },
+    {
+      "id": "wing-south-right",
+      "name": "圖書館／教務學務棟",
+      "category": "academic",
+      "x": 22.5,
+      "z": 21.5,
+      "width": 24.0,
+      "depth": 21.5,
+      "floors": 5,
+      "wallColor": "#a25444",
+      "bandColor": "#e7dfd1",
+      "roofType": "solar",
+      "collidable": true,
+      "modelUrl": null,
+      "description": "1F 教務處與學務處、2F 教師辦公室、3–4F 圖書館與研發處、5F K書中心。"
+    },
+    {
+      "id": "wing-mid-left",
+      "name": "高一／高二教學樓（中翼）",
+      "category": "academic",
+      "x": -22.5,
+      "z": -6.0,
+      "width": 48.0,
+      "depth": 12.75,
+      "floors": 5,
+      "wallColor": "#a85644",
+      "bandColor": "#ebe3d5",
+      "roofType": "solar",
+      "stairTower": {
+        "offsetX": -12.0,
+        "offsetZ": 6.9,
+        "w": 6.3,
+        "d": 3.3
+      },
+      "collidable": true,
+      "modelUrl": null,
+      "description": "1F 重量訓練室與教室、2F–5F 高一高二教室。"
+    },
+    {
+      "id": "wing-mid-right",
+      "name": "專科與美術電腦棟",
+      "category": "academic",
+      "x": 20.75,
+      "z": -6.0,
+      "width": 20.5,
+      "depth": 12.75,
+      "floors": 5,
+      "wallColor": "#a25444",
+      "bandColor": "#e7dfd1",
+      "roofType": "solar",
+      "stairTower": {
+        "offsetX": 5.5,
+        "offsetZ": 6.9,
+        "w": 5.5,
+        "d": 3.3
+      },
+      "collidable": true,
+      "modelUrl": null,
+      "description": "1F 體育辦公室與健康中心、2–3F 電腦教室 A/B/C 與綜合教室、4–5F 素描水墨水彩版畫教室。"
+    },
+    {
+      "id": "wing-north-left",
+      "name": "自然科學與管樂棟",
+      "category": "academic",
+      "x": -15.5,
+      "z": -37.5,
+      "width": 34.0,
+      "depth": 12.75,
+      "floors": 5,
+      "wallColor": "#9d5746",
+      "bandColor": "#ebe3d5",
+      "roofType": "solar",
+      "stairTower": {
+        "offsetX": 10.5,
+        "offsetZ": -6.9,
+        "w": 6.0,
+        "d": 3.3
+      },
+      "collidable": true,
+      "modelUrl": null,
+      "description": "1F 管樂教室與販賣部、2F 地科與自然科辦公室、3F 物理、4F 生物、5F 化學實驗室。"
+    },
+    {
+      "id": "wing-north-right",
+      "name": "藝能與體育休息室棟",
+      "category": "academic",
+      "x": 22.75,
+      "z": -37.5,
+      "width": 24.5,
+      "depth": 12.75,
+      "floors": 5,
+      "wallColor": "#a25444",
+      "bandColor": "#e7dfd1",
+      "roofType": "solar",
+      "stairTower": {
+        "offsetX": -6.5,
+        "offsetZ": -6.9,
+        "w": 6.0,
+        "d": 3.3
+      },
+      "collidable": true,
+      "modelUrl": null,
+      "description": "1F 棒球休息室、2F 跆拳教室、3F 音樂與社會科、4F 創意設計與電腦D、5F 美術與家政教室。"
+    },
+    {
+      "id": "pe-storage",
+      "name": "體育器材室",
+      "category": "facility",
+      "x": -60.75,
+      "z": -31.5,
+      "width": 7.8,
+      "depth": 8.25,
+      "floors": 1,
+      "height": 4.5,
+      "wallColor": "#7f9295",
+      "bandColor": "#d9d4c7",
+      "roofType": "flat",
+      "collidable": true,
+      "modelUrl": null,
+      "description": "位於羽松徑旁的獨立體育器材室。"
+    },
+    {
+      "id": "recycle-room",
+      "name": "資源回收室",
+      "category": "facility",
+      "x": -55.5,
+      "z": -72.75,
+      "width": 7.8,
+      "depth": 6.3,
+      "floors": 1,
+      "height": 4.2,
+      "wallColor": "#638a57",
+      "bandColor": "#d9e3d0",
+      "roofType": "flat",
+      "collidable": true,
+      "modelUrl": null,
+      "description": "校園西北角資源回收分類站。"
+    }
+  ],
+  "corridors": [
+    {
+      "id": "yingfeng-corridor",
+      "name": "迎風川廊",
+      "x": 6.0,
+      "zStart": -43.88,
+      "zEnd": 42.38,
+      "width": 9.0,
+      "floors": 5,
+      "floorHeight": 3.22,
+      "pillarSpacing": 14.25
+    }
+  ],
+  "walls": [
+    {
+      "x1": -70.5,
+      "z1": 91.5,
+      "x2": 19.0,
+      "z2": 89.0
+    },
+    {
+      "x1": 47.8,
+      "z1": 83.8,
+      "x2": 63.0,
+      "z2": 84.0
+    },
+    {
+      "x1": 63.0,
+      "z1": 84.0,
+      "x2": 70.5,
+      "z2": -88.5
+    },
+    {
+      "x1": 70.5,
+      "z1": -88.5,
+      "x2": -34.5,
+      "z2": -88.5
+    },
+    {
+      "x1": -34.5,
+      "z1": -88.5,
+      "x2": -70.5,
+      "z2": -54.0
+    },
+    {
+      "x1": -70.5,
+      "z1": -54.0,
+      "x2": -70.5,
+      "z2": 36.0
+    },
+    {
+      "x1": -70.5,
+      "z1": 49.5,
+      "x2": -70.5,
+      "z2": 91.5
+    }
+  ],
+  "trees": [
+    {
+      "x": -19.5,
+      "z": 84.0,
+      "style": "broad",
+      "scale": 1.69
+    },
+    {
+      "x": -9.0,
+      "z": 84.75,
+      "style": "broad",
+      "scale": 1.49
+    },
+    {
+      "x": 42.0,
+      "z": 82.5,
+      "style": "broad",
+      "scale": 1.55
+    },
+    {
+      "x": 52.5,
+      "z": 79.5,
+      "style": "broad",
+      "scale": 1.62
+    },
+    {
+      "x": 58.5,
+      "z": 69.0,
+      "style": "broad",
+      "scale": 1.49
+    },
+    {
+      "x": -27.0,
+      "z": 63.0,
+      "style": "broad",
+      "scale": 1.22
+    },
+    {
+      "x": -66.0,
+      "z": 24.0,
+      "style": "pine",
+      "scale": 1.49
+    },
+    {
+      "x": -66.0,
+      "z": 12.0,
+      "style": "pine",
+      "scale": 1.69
+    },
+    {
+      "x": -66.0,
+      "z": 0.0,
+      "style": "pine",
+      "scale": 1.55
+    },
+    {
+      "x": -66.0,
+      "z": -12.0,
+      "style": "pine",
+      "scale": 1.62
+    },
+    {
+      "x": -66.0,
+      "z": -22.5,
+      "style": "pine",
+      "scale": 1.49
+    },
+    {
+      "x": -58.5,
+      "z": 18.0,
+      "style": "broad",
+      "scale": 1.35
+    },
+    {
+      "x": -58.5,
+      "z": 6.0,
+      "style": "broad",
+      "scale": 1.42
+    },
+    {
+      "x": -58.5,
+      "z": -15.0,
+      "style": "broad",
+      "scale": 1.35
+    },
+    {
+      "x": -42.0,
+      "z": 9.75,
+      "style": "broad",
+      "scale": 1.28
+    },
+    {
+      "x": -30.0,
+      "z": 8.25,
+      "style": "broad",
+      "scale": 1.49
+    },
+    {
+      "x": -18.0,
+      "z": 9.75,
+      "style": "broad",
+      "scale": 1.22
+    },
+    {
+      "x": -7.5,
+      "z": 8.25,
+      "style": "broad",
+      "scale": 1.28
+    },
+    {
+      "x": -37.5,
+      "z": -21.75,
+      "style": "broad",
+      "scale": 1.42
+    },
+    {
+      "x": -24.0,
+      "z": -22.5,
+      "style": "broad",
+      "scale": 1.55
+    },
+    {
+      "x": -10.5,
+      "z": -21.0,
+      "style": "broad",
+      "scale": 1.28
+    },
+    {
+      "x": -33.0,
+      "z": 36.0,
+      "style": "broad",
+      "scale": 1.22
+    },
+    {
+      "x": -15.0,
+      "z": 36.75,
+      "style": "broad",
+      "scale": 1.15
+    },
+    {
+      "x": 22.5,
+      "z": 9.0,
+      "style": "broad",
+      "scale": 1.42
+    },
+    {
+      "x": 36.0,
+      "z": 9.75,
+      "style": "broad",
+      "scale": 1.49
+    },
+    {
+      "x": 48.0,
+      "z": 8.25,
+      "style": "broad",
+      "scale": 1.28
+    },
+    {
+      "x": 22.5,
+      "z": -21.75,
+      "style": "broad",
+      "scale": 1.42
+    },
+    {
+      "x": 37.5,
+      "z": -22.5,
+      "style": "broad",
+      "scale": 1.55
+    },
+    {
+      "x": 51.0,
+      "z": -21.0,
+      "style": "broad",
+      "scale": 1.35
+    },
+    {
+      "x": 63.75,
+      "z": 33.0,
+      "style": "broad",
+      "scale": 1.55
+    },
+    {
+      "x": 64.5,
+      "z": 18.0,
+      "style": "pine",
+      "scale": 1.62
+    },
+    {
+      "x": 64.5,
+      "z": 3.0,
+      "style": "broad",
+      "scale": 1.62
+    },
+    {
+      "x": 65.25,
+      "z": -12.0,
+      "style": "pine",
+      "scale": 1.55
+    },
+    {
+      "x": 65.25,
+      "z": -27.0,
+      "style": "broad",
+      "scale": 1.62
+    },
+    {
+      "x": 65.25,
+      "z": -42.0,
+      "style": "pine",
+      "scale": 1.49
+    },
+    {
+      "x": -33.0,
+      "z": -51.75,
+      "style": "broad",
+      "scale": 1.22
+    },
+    {
+      "x": -15.0,
+      "z": -51.75,
+      "style": "broad",
+      "scale": 1.15
+    },
+    {
+      "x": 24.0,
+      "z": -51.75,
+      "style": "broad",
+      "scale": 1.22
+    }
+  ],
+  "landmarks": [
+    {
+      "id": "lm-gate",
+      "name": "校門與校前廣場",
+      "category": "校園門面",
+      "x": 5.5,
+      "z": 72.0,
+      "radius": 6.0,
+      "summary": "平鎮高中正門入口廣場，結合折角造型警衛室與右側校名大柱子，斑馬線直通川廊大廳。",
+      "details": [
+        "校門右側設有「桃園市立平鎮高級中等學校」代表性紅磚校名柱",
+        "警衛室位於入口右側並配有 AED 急救設備",
+        "廣場兩側規劃來賓與無障礙停車空間"
+      ]
+    },
+    {
+      "id": "lm-lobby",
+      "name": "川廊大廳",
+      "category": "行政核心",
+      "x": 6.0,
+      "z": 53.5,
+      "radius": 5.7,
+      "summary": "行政大樓正中央的挑高穿堂與三角山牆門面，也是貫穿全校南北中軸的起點。",
+      "details": [
+        "1F 挑高迎賓穿堂與兩根圓柱、半圓台階",
+        "2F–4F 設有校長室、輔導處、總務處與階梯教室",
+        "正立面高掛校徽與「桃園市立平鎮高中」匾額"
+      ]
+    },
+    {
+      "id": "lm-gym",
+      "name": "體育館與水韻廣場",
+      "category": "運動景觀",
+      "x": -18.5,
+      "z": 68.0,
+      "radius": 6.5,
+      "summary": "西南側大型綜合體育館與水韻廣場，結合弧形草坪雕塑、湧泉牆與屋頂太陽能光電板。",
+      "details": [
+        "體育館含地下室活動空間，屋頂架設大面積光電板",
+        "水韻廣場設有錐形球體雕塑、弧形石球與湧泉牆",
+        "西側通往羽松徑與東側門"
+      ]
+    },
+    {
+      "id": "lm-library",
+      "name": "圖書館棟",
+      "category": "閱讀與行政",
+      "x": 28.5,
+      "z": 12.5,
+      "radius": 6.0,
+      "summary": "一至五樓集結教務處、學務處、教師辦公室、圖書館與 K 書中心。",
+      "details": [
+        "1F 教務處、學務處／2F 教師辦公室與討論室",
+        "3F–4F 圖書館、研究發展處與體育學科中心",
+        "5F 寧靜自習 K 書中心，南側鄰近成蹊園"
+      ]
+    },
+    {
+      "id": "lm-zhenxin",
+      "name": "鎮心園中庭",
+      "category": "校園綠境",
+      "x": -26.25,
+      "z": 9.0,
+      "radius": 6.3,
+      "summary": "教學大樓之間最寬敞的林蔭中庭，下課時充滿綠意與微風，也是師生休憩交流的空間。",
+      "details": [
+        "夾於高一至高三普通班教室棟之間",
+        "保留大片綠地與成排遮蔭喬木",
+        "向東可直通迎風川廊，向西連接羽松徑"
+      ]
+    },
+    {
+      "id": "lm-corridor",
+      "name": "迎風川廊",
+      "category": "建築特色",
+      "x": 6.0,
+      "z": -6.0,
+      "radius": 5.7,
+      "summary": "1 至 5 樓立體連通、貫穿全校各排教學大樓的中央風雨走廊。",
+      "details": [
+        "一樓開放穿行，串聯南側行政棟至北側實驗室與球場",
+        "二至五樓每層皆設連通走廊與磚色護欄",
+        "頂層設有白色採光天窗脊線"
+      ]
+    },
+    {
+      "id": "lm-courts",
+      "name": "光電球場",
+      "category": "戶外運動",
+      "x": 6.0,
+      "z": -66.0,
+      "radius": 7.5,
+      "summary": "北側結合 4 大跨太陽光電棚架的多座籃球場與排球場，兼具綠能發電與晴雨運動機能。",
+      "details": [
+        "設有 4 座籃球場與 5 座排球場交錯配置",
+        "高架太陽能光電棚架提供遮陽與避雨功能",
+        "西北角設有資源回收室與戶外投籃區"
+      ]
+    }
+  ]
+}
