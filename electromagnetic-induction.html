@@ -2,22 +2,22 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>電磁感應 3D 互動教學實驗室｜磁通量與七大演示</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>電磁感應 3D 互動教學實驗室｜磁通量與九大演示</title>
   <style>
     :root {
-      --bg-top: #f2f5f9;
-      --bg-bottom: #dde3ec;
-      --panel-bg: rgba(255, 255, 255, 0.84);
-      --panel-border: rgba(255, 255, 255, 0.94);
-      --text-main: #1b2330;
-      --text-sub: #576375;
+      --bg-top: #9cb9d4;
+      --bg-bottom: #c2ccd4;
+      --panel-bg: rgba(235, 240, 245, 0.84);
+      --panel-border: rgba(255, 255, 255, 0.56);
+      --text-main: #1b2432;
+      --text-sub: #4b5a6e;
       --north-red: #d93832;
       --south-blue: #2558c4;
       --flux-pos: #e07a16;
       --flux-neg: #0f8b8d;
       --accent: #2558c4;
-      --shadow: 0 12px 32px rgba(24, 36, 56, 0.11);
+      --shadow: 0 12px 32px rgba(24, 36, 56, 0.13);
     }
 
     body.dark-mode {
@@ -54,10 +54,15 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       font-family: "Segoe UI", "Microsoft JhengHei", "PingFang TC", system-ui, sans-serif;
       background: radial-gradient(circle at 50% 42%, var(--bg-top) 0%, var(--bg-bottom) 100%);
       color: var(--text-main);
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
     }
 
     #canvas-container {
@@ -66,6 +71,18 @@
       width: 100%;
       height: 100%;
       cursor: grab;
+      touch-action: none;
+    }
+    #canvas-container canvas { touch-action: none; }
+    .tabs-bar { touch-action: pan-x; }
+    .controls-card { touch-action: pan-y; }
+    @media (pointer: coarse) {
+      .tab-btn { padding: 9px 13px; font-size: 13.5px; }
+      button.ctrl-btn { padding: 10px 10px; font-size: 13px; }
+      input[type="range"] { height: 28px; }
+      .switch { width: 44px; height: 25px; }
+      .switch .track::before { width: 19px; height: 19px; }
+      .switch input:checked + .track::before { transform: translateX(19px); }
     }
     #canvas-container.dragging { cursor: grabbing; }
     #canvas-container.hover-drag { cursor: ew-resize; }
@@ -192,8 +209,8 @@
     .btn-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; }
 
     button.ctrl-btn {
-      border: 1px solid rgba(27, 35, 48, 0.12);
-      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(27, 35, 48, 0.13);
+      background: rgba(242, 246, 250, 0.88);
       color: var(--text-main);
       font-size: 12px;
       font-weight: 700;
@@ -204,7 +221,7 @@
       font-family: inherit;
     }
     button.ctrl-btn:hover {
-      background: #fff;
+      background: rgba(250, 252, 255, 0.96);
       border-color: rgba(37, 88, 196, 0.42);
       transform: translateY(-1px);
     }
@@ -319,6 +336,8 @@
       font-weight: 700;
       cursor: pointer;
       color: var(--text-sub);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .concept-body ul {
       padding-left: 16px;
@@ -500,6 +519,8 @@
       <button class="tab-btn" data-mod="motional">5. 動生電動勢</button>
       <button class="tab-btn" data-mod="eddy">6. 渦電流慢落管</button>
       <button class="tab-btn" data-mod="cooker">7. 電磁爐原理</button>
+      <button class="tab-btn" data-mod="mic">8. 麥克風原理</button>
+      <button class="tab-btn" data-mod="wireless">9. 手機無線充電</button>
     </div>
 
     <div class="flux-master-pill">
@@ -609,11 +630,18 @@
     controls.minDistance = 0.14;
     controls.maxDistance = 1.4;
     controls.target.set(0, 0.05, 0);
+    // Big-screen multi-touch gestures: 1-finger rotate, 2-finger pinch-zoom + pan
+    controls.touches = {
+      ONE: THREE.TOUCH.ROTATE,
+      TWO: THREE.TOUCH.DOLLY_PAN,
+    };
 
-    // 3-point soft lab lighting
-    const ambientLight = new THREE.AmbientLight(0xf2f6ff, 0.55);
+    // 3-point soft lab lighting + sky/ground hemisphere light for light mode
+    const hemiLight = new THREE.HemisphereLight(0xb2cde6, 0x9aa49e, 0.52);
+    scene.add(hemiLight);
+    const ambientLight = new THREE.AmbientLight(0xdde7f2, 0.36);
     scene.add(ambientLight);
-    const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.55);
+    const keyLight = new THREE.DirectionalLight(0xfff4e4, 1.38);
     keyLight.position.set(0.55, 0.85, 0.62);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
@@ -627,15 +655,83 @@
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xdbe8ff, 0.65);
+    const fillLight = new THREE.DirectionalLight(0xc4d9f0, 0.48);
     fillLight.position.set(-0.6, 0.45, -0.35);
     scene.add(fillLight);
+
+    // Light-mode soft sky dome & horizon ground (non-glaring, easy on eyes)
+    const lightFog = new THREE.Fog(0xc6d2dc, 1.9, 9.8);
+    const skyDomeGeo = new THREE.SphereGeometry(12, 40, 24);
+    const skyDomeMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+      uniforms: {
+        uZenith:  { value: new THREE.Color(0x7aa0c7) },
+        uMidSky:  { value: new THREE.Color(0xa8c4dc) },
+        uHorizon: { value: new THREE.Color(0xc6d2dc) },
+        uGround:  { value: new THREE.Color(0x9ba6a4) },
+        uNadir:   { value: new THREE.Color(0x7d8889) },
+        uSunDir:  { value: new THREE.Vector3(0.55, 0.45, 0.62).normalize() },
+      },
+      vertexShader: `
+        varying vec3 vWorldDir;
+        void main() {
+          vWorldDir = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uZenith;
+        uniform vec3 uMidSky;
+        uniform vec3 uHorizon;
+        uniform vec3 uGround;
+        uniform vec3 uNadir;
+        uniform vec3 uSunDir;
+        varying vec3 vWorldDir;
+        void main() {
+          vec3 dir = normalize(vWorldDir);
+          float h = dir.y;
+          vec3 col;
+          if (h >= 0.0) {
+            float t1 = smoothstep(0.0, 0.22, h);
+            float t2 = smoothstep(0.18, 0.85, h);
+            col = mix(uHorizon, uMidSky, t1);
+            col = mix(col, uZenith, t2);
+            float sunGlow = pow(max(dot(dir, uSunDir), 0.0), 6.0) * (1.0 - smoothstep(0.0, 0.7, h)) * 0.14;
+            col += vec3(0.95, 0.90, 0.80) * sunGlow;
+          } else {
+            float t1 = smoothstep(0.0, -0.18, h);
+            float t2 = smoothstep(-0.15, -0.8, h);
+            col = mix(uHorizon, uGround, t1);
+            col = mix(col, uNadir, t2);
+          }
+          gl_FragColor = vec4(col, 1.0);
+          #include <tonemapping_fragment>
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+    const lightSkyDome = new THREE.Mesh(skyDomeGeo, skyDomeMat);
+    lightSkyDome.renderOrder = -10;
+    scene.add(lightSkyDome);
+
+    const lightGroundGeo = new THREE.CircleGeometry(11.6, 64);
+    const lightGroundMat = new THREE.MeshStandardMaterial({
+      color: 0xb6c0ba,
+      roughness: 0.94,
+      metalness: 0.0,
+    });
+    const lightGround = new THREE.Mesh(lightGroundGeo, lightGroundMat);
+    lightGround.rotation.x = -Math.PI / 2;
+    lightGround.position.y = -0.004;
+    scene.add(lightGround);
 
     // Subtle tabletop studio floor
     const floorGeo = new THREE.CircleGeometry(1.1, 64);
     const floorMat = new THREE.MeshStandardMaterial({
-      color: 0xe6ebf2,
-      roughness: 0.78,
+      color: 0xc8d0d8,
+      roughness: 0.86,
       metalness: 0.02,
     });
     const floor = new THREE.Mesh(floorGeo, floorMat);
@@ -644,34 +740,38 @@
     floor.receiveShadow = true;
     scene.add(floor);
 
-    const grid = new THREE.GridHelper(1.2, 24, 0xc3cddb, 0xd4dce8);
-    grid.position.y = 0.0;
-    grid.material.opacity = 0.45;
-    grid.material.transparent = true;
-    scene.add(grid);
-
-    const gridDark = new THREE.GridHelper(1.2, 24, 0x334e73, 0x1e2e47);
-    gridDark.position.y = 0.0;
-    gridDark.material.opacity = 0.55;
-    gridDark.material.transparent = true;
-    gridDark.visible = false;
-    scene.add(gridDark);
+    const floorRimGeo = new THREE.RingGeometry(1.085, 1.115, 64);
+    const floorRimMat = new THREE.MeshBasicMaterial({
+      color: 0x9aa6b4,
+      transparent: true,
+      opacity: 0.65,
+      side: THREE.DoubleSide,
+    });
+    const floorRim = new THREE.Mesh(floorRimGeo, floorRimMat);
+    floorRim.rotation.x = -Math.PI / 2;
+    floorRim.position.y = -0.0002;
+    scene.add(floorRim);
 
     const themeCallbacks = [];
 
     function applyTheme(isDark) {
       appState.darkMode = !!isDark;
       document.body.classList.toggle('dark-mode', appState.darkMode);
-      floorMat.color.setHex(appState.darkMode ? 0x0d1524 : 0xe6ebf2);
-      floorMat.roughness = appState.darkMode ? 0.66 : 0.78;
-      grid.visible = !appState.darkMode;
-      gridDark.visible = appState.darkMode;
-      ambientLight.color.setHex(appState.darkMode ? 0x90b4ea : 0xf2f6ff);
-      ambientLight.intensity = appState.darkMode ? 0.48 : 0.55;
-      keyLight.intensity = appState.darkMode ? 1.85 : 1.55;
-      fillLight.color.setHex(appState.darkMode ? 0x6ea8ff : 0xdbe8ff);
-      fillLight.intensity = appState.darkMode ? 0.85 : 0.65;
-      scene.environmentIntensity = appState.darkMode ? 0.52 : 0.62;
+      lightSkyDome.visible = !appState.darkMode;
+      lightGround.visible = !appState.darkMode;
+      floorRim.visible = !appState.darkMode;
+      scene.fog = appState.darkMode ? null : lightFog;
+      floorMat.color.setHex(appState.darkMode ? 0x0d1524 : 0xc8d0d8);
+      floorMat.roughness = appState.darkMode ? 0.66 : 0.86;
+      hemiLight.intensity = appState.darkMode ? 0.0 : 0.52;
+      ambientLight.color.setHex(appState.darkMode ? 0x90b4ea : 0xdde7f2);
+      ambientLight.intensity = appState.darkMode ? 0.48 : 0.36;
+      keyLight.color.setHex(appState.darkMode ? 0xfffaf2 : 0xfff4e4);
+      keyLight.intensity = appState.darkMode ? 1.85 : 1.38;
+      fillLight.color.setHex(appState.darkMode ? 0x6ea8ff : 0xc4d9f0);
+      fillLight.intensity = appState.darkMode ? 0.85 : 0.48;
+      scene.environmentIntensity = appState.darkMode ? 0.52 : 0.48;
+      renderer.toneMappingExposure = appState.darkMode ? 1.06 : 0.98;
       for (const cb of themeCallbacks) cb(appState.darkMode);
     }
 
@@ -5737,6 +5837,1769 @@
       };
     }
 
+    // -------------------------------------------------------------------------
+    // MODULE 8: Dynamic Microphone (動圈式麥克風／話筒原理)
+    // -------------------------------------------------------------------------
+    function buildModuleMic() {
+      const root = new THREE.Group();
+      const MIC_Y = 0.088;
+      const MAX_DISP = 0.011; // max axial diaphragm displacement (m, teaching scale)
+
+      const state = {
+        mode: 'sine',         // 'sine' | 'voice' | 'manual'
+        running: false,
+        frozen: false,
+        phase: 0.0,
+        amplitude: 0.50,      // 0.0 .. 1.0 (volume)
+        freq: 1.50,           // 0.4 .. 2.8 Hz (teaching slow-motion pitch)
+        disp: 0.0,            // current displacement (-MAX_DISP .. +MAX_DISP)
+        prevDisp: 0.0,
+        velNorm: 0.0,         // normalized velocity (-1 .. +1)
+        current: 0.0,         // induced AC current (-1 .. +1)
+        shellOpacity: 1.0,    // solid by default; drag slider for cutaway view
+        coilOpacity: 1.0,     // independent transparency for voice coil & diaphragm
+        showCurrent: false,
+        showSoundWave: true,
+      };
+
+      // --- 1. Studio Cradle Stand (holds microphone horizontally at y = MIC_Y) ---
+      const standMat = new THREE.MeshStandardMaterial({
+        color: 0x334155, roughness: 0.52, metalness: 0.25,
+        transparent: true, opacity: state.shellOpacity,
+      });
+      const standMetalMat = new THREE.MeshStandardMaterial({
+        color: 0x64748b, roughness: 0.35, metalness: 0.65,
+        transparent: true, opacity: state.shellOpacity,
+      });
+      const oscMetalMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.35, metalness: 0.65 });
+      const standGroup = new THREE.Group();
+      root.add(standGroup);
+
+      const standBase = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.048, 0.010, 32), standMat);
+      standBase.position.set(0.018, 0.005, 0);
+      standBase.castShadow = true;
+      standBase.receiveShadow = true;
+      standGroup.add(standBase);
+
+      const standStem = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.009, 0.060, 20), standMetalMat);
+      standStem.position.set(0.018, 0.038, 0);
+      standStem.castShadow = true;
+      standGroup.add(standStem);
+
+      const standCradle = new THREE.Mesh(
+        new THREE.TorusGeometry(0.0295, 0.0042, 12, 28, Math.PI * 1.15),
+        standMat
+      );
+      standCradle.rotation.y = Math.PI / 2;
+      standCradle.rotation.z = Math.PI * 0.925;
+      standCradle.position.set(0.018, MIC_Y - 0.002, 0);
+      standCradle.castShadow = true;
+      standGroup.add(standCradle);
+
+      // --- 2. Outer Microphone Shell (Cutaway / Translucent Adjustable) ---
+      const shellMats = [standMat, standMetalMat];
+      const shellGroup = new THREE.Group();
+      shellGroup.position.set(0, MIC_Y, 0);
+      root.add(shellGroup);
+
+      // Dark gunmetal / near-black microphone head dome on left (-X)
+      const grilleMat = new THREE.MeshStandardMaterial({
+        color: 0x1e242e,
+        roughness: 0.44,
+        metalness: 0.42,
+        transparent: true,
+        opacity: state.shellOpacity,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      shellMats.push(grilleMat);
+      const grilleDome = new THREE.Mesh(
+        new THREE.SphereGeometry(0.036, 28, 18, 0, Math.PI * 2, 0, Math.PI * 0.56),
+        grilleMat
+      );
+      grilleDome.rotation.z = Math.PI / 2;
+      grilleDome.position.set(-0.056, 0, 0);
+      shellGroup.add(grilleDome);
+
+      // Chrome grille ring collar
+      const collarMat = new THREE.MeshStandardMaterial({
+        color: 0xdbe4ef,
+        roughness: 0.22,
+        metalness: 0.85,
+        transparent: true,
+        opacity: Math.min(1, state.shellOpacity + 0.18),
+      });
+      const grilleCollar = new THREE.Mesh(new THREE.TorusGeometry(0.0355, 0.0026, 12, 32), collarMat);
+      grilleCollar.rotation.y = Math.PI / 2;
+      grilleCollar.position.set(-0.056, 0, 0);
+      shellGroup.add(grilleCollar);
+
+      // Tapered matte charcoal handheld body
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: 0x263142,
+        roughness: 0.48,
+        metalness: 0.35,
+        transparent: true,
+        opacity: state.shellOpacity,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+      });
+      shellMats.push(bodyMat);
+      const bodyGeo = new THREE.CylinderGeometry(0.0355, 0.021, 0.124, 32, 1, true);
+      bodyGeo.rotateZ(Math.PI / 2);
+      const bodyMesh = new THREE.Mesh(bodyGeo, bodyMat);
+      bodyMesh.position.set(0.006, 0, 0);
+      shellGroup.add(bodyMesh);
+
+      // Tail XLR connector sleeve (fades together with outer shell & stand)
+      const xlrMat = new THREE.MeshStandardMaterial({
+        color: 0x475569, roughness: 0.32, metalness: 0.72,
+        transparent: true, opacity: state.shellOpacity,
+      });
+      shellMats.push(xlrMat, collarMat);
+      const xlrGeo = new THREE.CylinderGeometry(0.021, 0.0175, 0.020, 24);
+      xlrGeo.rotateZ(Math.PI / 2);
+      const xlrMesh = new THREE.Mesh(xlrGeo, xlrMat);
+      xlrMesh.position.set(0.078, 0, 0);
+      xlrMesh.castShadow = true;
+      shellGroup.add(xlrMesh);
+
+      function applyMicShellOpacity() {
+        const op = state.shellOpacity;
+        const vis = op > 0.01;
+        for (const m of shellMats) {
+          m.opacity = op;
+          m.transparent = op < 0.99;
+          m.depthWrite = op >= 0.99;
+          m.needsUpdate = true;
+        }
+        shellGroup.visible = vis;
+        standGroup.visible = vis;
+        if (typeof yokeMesh !== 'undefined') yokeMesh.visible = vis;
+      }
+
+      // --- 3. Permanent Magnet Assembly (Center N Core + Cutaway Outer S Ring + Yoke) ---
+      const magnetGroup = new THREE.Group();
+      magnetGroup.position.set(0, MIC_Y, 0);
+      root.add(magnetGroup);
+
+      const northMat = new THREE.MeshStandardMaterial({ color: 0xd93832, roughness: 0.34, metalness: 0.18 });
+      const southMat = new THREE.MeshStandardMaterial({ color: 0x2558c4, roughness: 0.34, metalness: 0.18 });
+      const yokeMat = new THREE.MeshStandardMaterial({
+        color: 0x526074, roughness: 0.36, metalness: 0.72,
+        transparent: true, opacity: state.shellOpacity,
+      });
+      shellMats.push(yokeMat);
+
+      // Central cylindrical N-pole core (sits inside the voice coil)
+      const coreGeo = new THREE.CylinderGeometry(0.0105, 0.0105, 0.036, 28);
+      coreGeo.rotateZ(Math.PI / 2);
+      const coreMesh = new THREE.Mesh(coreGeo, northMat);
+      coreMesh.position.set(-0.020, 0, 0);
+      coreMesh.castShadow = true;
+      magnetGroup.add(coreMesh);
+
+      // Outer annular S-pole ring (cut away on FRONT +Z side so N-core & voice coil are clearly visible!)
+      const ringShape = new THREE.Shape();
+      const outerR = 0.0248;
+      const innerR = 0.0200;
+      const startAng = -0.68 * Math.PI;
+      const endAng = 0.68 * Math.PI; // ~245 deg solid arc around back/top/bottom; front +Z window open
+      ringShape.absarc(0, 0, outerR, startAng, endAng, false);
+      ringShape.absarc(0, 0, innerR, endAng, startAng, true);
+      ringShape.closePath();
+
+      const outerRingGeo = new THREE.ExtrudeGeometry(ringShape, {
+        depth: 0.034,
+        bevelEnabled: true,
+        bevelThickness: 0.0008,
+        bevelSize: 0.0006,
+        bevelSegments: 2,
+        curveSegments: 32,
+      });
+      outerRingGeo.rotateY(Math.PI / 2);
+      const outerRingMesh = new THREE.Mesh(outerRingGeo, southMat);
+      // After rotateY(PI/2), extrude +Z -> +X, shape +X -> -Z (back), shape -X -> +Z (front cutaway!)
+      outerRingMesh.position.set(-0.037, 0, 0);
+      outerRingMesh.castShadow = true;
+      magnetGroup.add(outerRingMesh);
+
+      // Back iron yoke plate connecting center N-pole and outer S-ring
+      const yokeGeo = new THREE.CylinderGeometry(0.0248, 0.0248, 0.006, 32);
+      yokeGeo.rotateZ(Math.PI / 2);
+      const yokeMesh = new THREE.Mesh(yokeGeo, yokeMat);
+      yokeMesh.position.set(0.001, 0, 0);
+      yokeMesh.castShadow = true;
+      magnetGroup.add(yokeMesh);
+
+      // Helper to print crisp N / S markings directly onto curved cylindrical magnet surfaces
+      function createCurvedMagnetDecal(letter, radius, width, thetaCenter, thetaSpan) {
+        const cv = document.createElement('canvas');
+        cv.width = 160;
+        cv.height = 160;
+        const c = cv.getContext('2d');
+        c.clearRect(0, 0, 160, 160);
+        c.save();
+        c.translate(80, 80);
+        c.rotate(-Math.PI / 2);
+        c.fillStyle = '#ffffff';
+        c.font = '900 112px "Segoe UI", Arial, sans-serif';
+        c.textAlign = 'center';
+        c.textBaseline = 'middle';
+        c.fillText(letter, 0, 4);
+        c.restore();
+        const tex = new THREE.CanvasTexture(cv);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = 8;
+        const geo = new THREE.CylinderGeometry(
+          radius, radius, width, 16, 1, true,
+          thetaCenter - thetaSpan / 2, thetaSpan
+        );
+        geo.rotateZ(-Math.PI / 2);
+        const mat = new THREE.MeshBasicMaterial({
+          map: tex,
+          transparent: true,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -2,
+        });
+        return new THREE.Mesh(geo, mat);
+      }
+
+      // Print 'N' directly on the exposed front (+Z) side of the red center N-pole core
+      const decalN = createCurvedMagnetDecal('N', 0.01085, 0.011, 0.0, 0.62 * Math.PI);
+      decalN.position.set(-0.011, 0, 0);
+      magnetGroup.add(decalN);
+
+      // Print 'S' directly on the top-front and bottom-front curved surfaces of the blue outer S-ring
+      const decalSTop = createCurvedMagnetDecal('S', 0.0256, 0.015, -0.45 * Math.PI, 0.25 * Math.PI);
+      decalSTop.position.set(-0.020, 0, 0);
+      magnetGroup.add(decalSTop);
+
+      const decalSBot = createCurvedMagnetDecal('S', 0.0256, 0.015, 0.45 * Math.PI, 0.25 * Math.PI);
+      decalSBot.position.set(-0.020, 0, 0);
+      magnetGroup.add(decalSBot);
+
+      // --- 4. Moving Diaphragm + Voice Coil Assembly (Moves along X) ---
+      const movingGroup = new THREE.Group();
+      movingGroup.position.set(0, MIC_Y, 0);
+      root.add(movingGroup);
+
+      // Translucent polymer acoustic diaphragm dome + pleated surround
+      const diaphragmMat = new THREE.MeshStandardMaterial({
+        color: 0x38bdf8,
+        emissive: 0x0ea5e9,
+        emissiveIntensity: 0.14,
+        roughness: 0.25,
+        metalness: 0.10,
+        transparent: true,
+        opacity: 0.78,
+        side: THREE.DoubleSide,
+      });
+      const diaphDome = new THREE.Mesh(
+        new THREE.SphereGeometry(0.028, 32, 16, 0, Math.PI * 2, 0, Math.PI * 0.34),
+        diaphragmMat
+      );
+      diaphDome.rotation.z = Math.PI / 2;
+      diaphDome.position.set(-0.038, 0, 0);
+      movingGroup.add(diaphDome);
+
+      // Corrugated flexible rim ring
+      const rimMat = new THREE.MeshStandardMaterial({
+        color: 0xf59e0b,
+        emissive: 0xd97706,
+        emissiveIntensity: 0.16,
+        roughness: 0.35,
+        metalness: 0.15,
+      });
+      const diaphRim = new THREE.Mesh(new THREE.TorusGeometry(0.0255, 0.0022, 12, 36), rimMat);
+      diaphRim.rotation.y = Math.PI / 2;
+      diaphRim.position.set(-0.052, 0, 0);
+      movingGroup.add(diaphRim);
+
+      // Lightweight coil former (bobbin) attached to back of diaphragm
+      const bobbinMat = new THREE.MeshStandardMaterial({
+        color: 0xe2d4ba,
+        roughness: 0.65,
+        metalness: 0.05,
+        side: THREE.DoubleSide,
+      });
+      const bobbinGeo = new THREE.CylinderGeometry(0.0148, 0.0148, 0.030, 28, 1, true);
+      bobbinGeo.rotateZ(Math.PI / 2);
+      const bobbinMesh = new THREE.Mesh(bobbinGeo, bobbinMat);
+      bobbinMesh.position.set(-0.037, 0, 0);
+      movingGroup.add(bobbinMesh);
+
+      // Tightly wound copper voice coil helix (moves in/out of radial air gap!)
+      const coilPts = [];
+      const coilTurns = 11;
+      const coilSegs = 176;
+      const coilStartX = -0.044;
+      const coilLen = 0.024;
+      const coilR = 0.0162;
+      for (let i = 0; i <= coilSegs; i++) {
+        const u = i / coilSegs;
+        const ang = u * coilTurns * Math.PI * 2;
+        coilPts.push(new THREE.Vector3(
+          coilStartX + u * coilLen,
+          Math.cos(ang) * coilR,
+          Math.sin(ang) * coilR
+        ));
+      }
+      const voiceCoilCurve = new THREE.CatmullRomCurve3(coilPts);
+      const voiceCoilMat = new THREE.MeshStandardMaterial({
+        color: 0xd97736,
+        emissive: 0xff8c1a,
+        emissiveIntensity: 0.05,
+        roughness: 0.24,
+        metalness: 0.85,
+      });
+      const voiceCoilMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(voiceCoilCurve, 180, 0.00145, 8, false),
+        voiceCoilMat
+      );
+      voiceCoilMesh.castShadow = true;
+      movingGroup.add(voiceCoilMesh);
+
+      const coilTransMats = [rimMat, bobbinMat, voiceCoilMat];
+      function applyMicCoilOpacity() {
+        const op = state.coilOpacity;
+        const vis = op > 0.01;
+        diaphragmMat.opacity = op * 0.78;
+        diaphragmMat.transparent = true;
+        diaphragmMat.depthWrite = false;
+        diaphragmMat.needsUpdate = true;
+        for (const m of coilTransMats) {
+          m.opacity = op;
+          m.transparent = op < 0.99;
+          m.depthWrite = op >= 0.99;
+          m.needsUpdate = true;
+        }
+        diaphDome.visible = vis;
+        diaphRim.visible = vis;
+        bobbinMesh.visible = vis;
+        voiceCoilMesh.visible = vis;
+        if (typeof coilArrows !== 'undefined') coilArrows.setOpacity(op);
+      }
+
+      // Invisible generous grab sphere around diaphragm/coil for easy 3D dragging
+      const dragHitMesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.030, 0.030, 0.040, 16),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      dragHitMesh.rotation.z = Math.PI / 2;
+      dragHitMesh.position.set(-0.042, 0, 0);
+      movingGroup.add(dragHitMesh);
+
+      // --- 5. Complete Curved N -> S Magnetic Field Lines (Axial emergence through coil -> Radial arch into S-ring) ---
+      const fieldGroup = new THREE.Group();
+      fieldGroup.position.set(0, MIC_Y, 0);
+      root.add(fieldGroup);
+
+      const fieldShaftMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.78 });
+      const fieldConeMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.94 });
+
+      // 6 angular slices around the solid portion of the outer S-ring (top, top-front, top-back, bottom, bottom-front, bottom-back)
+      const fieldAngles = [0.0, 0.18 * Math.PI, -0.26 * Math.PI, Math.PI, 0.82 * Math.PI, -0.74 * Math.PI];
+      const fieldConeGeo = new THREE.ConeGeometry(0.0020, 0.0046, 8);
+      const upVec = new THREE.Vector3(0, 1, 0);
+
+      // 3 nested (x, r) profiles: front-face axial arch through coil, mid-gap curved flux, inner-gap curved flux
+      const fieldProfiles = [
+        {
+          pts: [
+            [-0.036, 0.0042],
+            [-0.044, 0.0076],
+            [-0.048, 0.0145],
+            [-0.041, 0.0204],
+            [-0.036, 0.0222],
+          ],
+          arrows: [0.30, 0.74],
+        },
+        {
+          pts: [
+            [-0.024, 0.0088],
+            [-0.032, 0.0112],
+            [-0.031, 0.0158],
+            [-0.025, 0.0200],
+          ],
+          arrows: [0.58],
+        },
+        {
+          pts: [
+            [-0.009, 0.0088],
+            [-0.016, 0.0114],
+            [-0.016, 0.0162],
+            [-0.013, 0.0200],
+          ],
+          arrows: [0.62],
+        },
+      ];
+
+      for (const ang of fieldAngles) {
+        const cy = Math.cos(ang);
+        const cz = Math.sin(ang);
+        for (const prof of fieldProfiles) {
+          const pts3 = prof.pts.map(([x, r]) => new THREE.Vector3(x, cy * r, cz * r));
+          const curve = new THREE.CatmullRomCurve3(pts3);
+          const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.00062, 6, false), fieldShaftMat);
+          fieldGroup.add(tube);
+
+          for (const u of prof.arrows) {
+            const p = curve.getPointAt(u);
+            const t = curve.getTangentAt(u).normalize();
+            const cone = new THREE.Mesh(fieldConeGeo, fieldConeMat);
+            cone.position.copy(p);
+            cone.quaternion.setFromUnitVectors(upVec, t);
+            fieldGroup.add(cone);
+          }
+        }
+      }
+
+      // --- 6. Flux / Field-Cutting Dynamic Indicator (toggled by global 磁通量) ---
+      const fluxGroup = new THREE.Group();
+      movingGroup.add(fluxGroup);
+
+      const fluxRingMat = new THREE.MeshBasicMaterial({
+        color: 0xf59e0b,
+        transparent: true,
+        opacity: 0.72,
+        side: THREE.DoubleSide,
+      });
+      const fluxRing = new THREE.Mesh(new THREE.RingGeometry(0.0152, 0.0185, 36), fluxRingMat);
+      fluxRing.rotation.y = Math.PI / 2;
+      fluxRing.position.set(-0.032, 0, 0);
+      fluxGroup.add(fluxRing);
+
+      // --- 7. Incoming Sound Waves (Longitudinal Compression Rings + Air Particles) ---
+      const soundGroup = new THREE.Group();
+      soundGroup.position.set(0, MIC_Y, 0);
+      root.add(soundGroup);
+
+      // Wavefront rings traveling from x = -0.20 toward diaphragm x = -0.064
+      const waveRings = [];
+      const WAVE_COUNT = 5;
+      for (let i = 0; i < WAVE_COUNT; i++) {
+        const wMat = new THREE.MeshBasicMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.45,
+          side: THREE.DoubleSide,
+          depthWrite: false,
+        });
+        const wMesh = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.0014, 10, 32), wMat);
+        wMesh.rotation.y = Math.PI / 2;
+        soundGroup.add(wMesh);
+        waveRings.push({ mesh: wMesh, mat: wMat, idx: i });
+      }
+
+      // Air molecule dots oscillating longitudinally along X
+      const airDots = [];
+      const airDotGeo = new THREE.SphereGeometry(0.0018, 8, 8);
+      const airDotMat = new THREE.MeshBasicMaterial({ color: 0x7dd3fc, transparent: true, opacity: 0.78 });
+      for (let ix = 0; ix < 7; ix++) {
+        const baseX = -0.195 + ix * 0.021;
+        for (let ir = 0; ir < 5; ir++) {
+          const ang = (ir / 5) * Math.PI * 2 + ix * 0.55;
+          const rad = 0.011 + (ir % 2) * 0.012;
+          const dot = new THREE.Mesh(airDotGeo, airDotMat);
+          dot.position.set(baseX, Math.cos(ang) * rad, Math.sin(ang) * rad);
+          soundGroup.add(dot);
+          airDots.push({ mesh: dot, baseX, y: Math.cos(ang) * rad, z: Math.sin(ang) * rad });
+        }
+      }
+
+      // --- 8. Output Signal Cable & Live 3D Oscilloscope Monitor ---
+      const wireRed = buildWireTube([
+        [0.082, MIC_Y + 0.005, 0.003],
+        [0.108, MIC_Y - 0.015, 0.006],
+        [0.122, 0.022, 0.012],
+        [0.145, 0.038, 0.008],
+      ], 0xd93832, 0.0020);
+      root.add(wireRed.mesh);
+
+      const wireBlue = buildWireTube([
+        [0.145, 0.032, -0.008],
+        [0.120, 0.016, -0.008],
+        [0.106, MIC_Y - 0.024, -0.006],
+        [0.082, MIC_Y - 0.005, -0.003],
+      ], 0x2558c4, 0.0020);
+      root.add(wireBlue.mesh);
+
+      // Current arrows flowing on the output cable & voice coil
+      const cableArrows = createCurrentParticles([wireRed.curve, wireBlue.curve], 4, 0.95);
+      root.add(cableArrows.group);
+
+      const coilArrows = createCurrentParticles([voiceCoilCurve], 6, 0.72);
+      movingGroup.add(coilArrows.group);
+
+      // 3D Live Oscilloscope Housing on the right side of the desk
+      const oscGroup = new THREE.Group();
+      oscGroup.position.set(0.185, 0.072, -0.010);
+      oscGroup.rotation.y = -0.32;
+      root.add(oscGroup);
+
+      const oscCaseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.42, metalness: 0.35 });
+      const oscBox = new THREE.Mesh(new THREE.BoxGeometry(0.118, 0.084, 0.022), oscCaseMat);
+      oscBox.castShadow = true;
+      oscBox.receiveShadow = true;
+      oscGroup.add(oscBox);
+
+      const oscFoot = new THREE.Mesh(new THREE.BoxGeometry(0.062, 0.008, 0.044), oscCaseMat);
+      oscFoot.position.set(0, -0.068, 0.002);
+      oscFoot.castShadow = true;
+      oscGroup.add(oscFoot);
+
+      const oscNeck = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.032, 0.014), oscMetalMat);
+      oscNeck.position.set(0, -0.052, -0.004);
+      oscGroup.add(oscNeck);
+
+      // High-DPI CanvasTexture for real-time dual-trace oscilloscope
+      const oscCanvas = document.createElement('canvas');
+      oscCanvas.width = 512;
+      oscCanvas.height = 340;
+      const oscCtx = oscCanvas.getContext('2d');
+      const oscTex = new THREE.CanvasTexture(oscCanvas);
+      oscTex.colorSpace = THREE.SRGBColorSpace;
+      oscTex.anisotropy = 8;
+
+      const oscScreen = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.106, 0.072),
+        new THREE.MeshBasicMaterial({ map: oscTex })
+      );
+      oscScreen.position.set(0, 0, 0.0116);
+      oscGroup.add(oscScreen);
+
+      const HISTORY_LEN = 120;
+      const dispHistory = new Array(HISTORY_LEN).fill(0);
+      const currHistory = new Array(HISTORY_LEN).fill(0);
+      let oscSampleAccum = 0;
+
+      function drawOscilloscope() {
+        const ctx = oscCtx;
+        const W = oscCanvas.width;
+        const H = oscCanvas.height;
+
+        ctx.fillStyle = '#09111f';
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle oscilloscope grid
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1;
+        for (let gx = 32; gx < W; gx += 48) {
+          ctx.beginPath(); ctx.moveTo(gx, 38); ctx.lineTo(gx, H - 14); ctx.stroke();
+        }
+        for (let gy = 38; gy < H - 14; gy += 36) {
+          ctx.beginPath(); ctx.moveTo(16, gy); ctx.lineTo(W - 16, gy); ctx.stroke();
+        }
+
+        // Header bar
+        ctx.fillStyle = '#132038';
+        ctx.fillRect(0, 0, W, 34);
+        ctx.fillStyle = '#e2e8f0';
+        ctx.font = '800 18px "Segoe UI", "Microsoft JhengHei", sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('即時示波器｜聲波位移 vs 感應電流', 14, 18);
+
+        // Center baselines for 2 traces
+        const yTop = 108;
+        const yBot = 252;
+        const ampPx = 46;
+
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.34)';
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.moveTo(16, yTop); ctx.lineTo(W - 16, yTop); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(16, yBot); ctx.lineTo(W - 16, yBot); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Labels
+        ctx.font = '700 16px "Segoe UI", "Microsoft JhengHei", sans-serif';
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText('振膜位移 x(t)（聲波）', 18, 54);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fillText('感應電流 I(t)（音訊訊號，與速度成正比）', 18, 194);
+
+        // Plot top trace: diaphragm displacement
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 3.2;
+        ctx.beginPath();
+        for (let i = 0; i < HISTORY_LEN; i++) {
+          const px = 18 + (i / (HISTORY_LEN - 1)) * (W - 36);
+          const py = yTop - dispHistory[i] * ampPx;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Plot bottom trace: induced current
+        ctx.strokeStyle = '#fbbf24';
+        ctx.lineWidth = 3.4;
+        ctx.beginPath();
+        for (let i = 0; i < HISTORY_LEN; i++) {
+          const px = 18 + (i / (HISTORY_LEN - 1)) * (W - 36);
+          const py = yBot - currHistory[i] * ampPx;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Live endpoint dots
+        const lastX = W - 18;
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath();
+        ctx.arc(lastX, yTop - dispHistory[HISTORY_LEN - 1] * ampPx, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(lastX, yBot - currHistory[HISTORY_LEN - 1] * ampPx, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        oscTex.needsUpdate = true;
+      }
+      drawOscilloscope();
+
+      // Theme callback for crisp visibility in both dark & soft light modes
+      themeCallbacks.push((isDark) => {
+        fieldShaftMat.color.setHex(isDark ? 0x60a5fa : 0x1d4ed8);
+        fieldConeMat.color.setHex(isDark ? 0x93c5fd : 0x2563eb);
+        airDotMat.color.setHex(isDark ? 0x7dd3fc : 0x0284c7);
+        for (const w of waveRings) {
+          w.mat.color.setHex(isDark ? 0x38bdf8 : 0x0284c7);
+        }
+      });
+
+      function update(dt) {
+        const activeDt = state.frozen ? 0 : dt;
+
+        // Compute diaphragm displacement & velocity
+        if (state.mode !== 'manual' && state.running && !state.frozen) {
+          const omega = Math.PI * 2 * state.freq;
+          state.phase += activeDt * omega;
+          if (state.mode === 'sine') {
+            const normDisp = state.amplitude * Math.sin(state.phase);
+            const normVel = state.amplitude * (state.freq / 1.4) * Math.cos(state.phase);
+            state.disp = normDisp * MAX_DISP;
+            state.velNorm = Math.max(-1, Math.min(1, normVel));
+          } else {
+            // Voice-like modulated composite wave
+            const env = 0.55 + 0.45 * Math.sin(state.phase * 0.27);
+            const s1 = Math.sin(state.phase);
+            const s2 = 0.42 * Math.sin(state.phase * 2.1 + 0.6);
+            const s3 = 0.22 * Math.sin(state.phase * 3.3 + 1.4);
+            const c1 = Math.cos(state.phase);
+            const c2 = 0.42 * 2.1 * Math.cos(state.phase * 2.1 + 0.6);
+            const c3 = 0.22 * 3.3 * Math.cos(state.phase * 3.3 + 1.4);
+            const normDisp = Math.max(-1, Math.min(1, state.amplitude * env * (s1 + s2 + s3) / 1.45));
+            const normVel = state.amplitude * env * (state.freq / 1.8) * (c1 + c2 + c3) / 1.8;
+            state.disp = normDisp * MAX_DISP;
+            state.velNorm = Math.max(-1, Math.min(1, normVel));
+          }
+          // Sync manual slider if visible
+          const mSl = document.getElementById('m8-disp');
+          const mVal = document.getElementById('m8-disp-val');
+          if (mSl) mSl.value = (state.disp / MAX_DISP).toFixed(2);
+          if (mVal) mVal.textContent = `${(state.disp * 1000).toFixed(1)} mm`;
+        } else if (state.mode === 'manual' && !state.frozen) {
+          const vRaw = dt > 0.0001 ? (state.disp - state.prevDisp) / (dt * MAX_DISP * 4.5) : 0;
+          state.velNorm += (Math.max(-1, Math.min(1, vRaw)) - state.velNorm) * Math.min(1, dt * 16);
+        } else if (!state.running && !state.frozen) {
+          state.velNorm *= Math.max(0, 1 - dt * 10);
+        }
+        state.prevDisp = state.disp;
+
+        // Faraday's law: induced current is proportional to rate of cutting radial B-lines (velocity)
+        state.current = state.velNorm;
+
+        // Apply physical position to moving diaphragm + voice coil
+        movingGroup.position.x = state.disp;
+
+        // Subtle coil glow proportional to induced current
+        const cMag = Math.abs(state.current);
+        voiceCoilMat.emissiveIntensity = 0.06 + cMag * 0.65;
+
+        // Toggle global field lines & flux highlight
+        fieldGroup.visible = appState.showFieldLines;
+        fluxGroup.visible = appState.showFlux;
+        if (appState.showFlux) {
+          fluxRingMat.color.setHex(state.current >= 0 ? 0xf59e0b : 0x06b6d4);
+          fluxRingMat.opacity = 0.25 + cMag * 0.70;
+          const s = 1.0 + cMag * 0.14;
+          fluxRing.scale.set(1, s, s);
+        }
+
+        // Animate incoming sound waves (visible when enabled, playing, in sine/voice mode & amplitude > 0.03)
+        const showSound = state.showSoundWave && state.running && state.mode !== 'manual' && state.amplitude > 0.03;
+        soundGroup.visible = showSound;
+        if (showSound) {
+          const kWave = 36 * (0.6 + state.freq * 0.4);
+          for (let i = 0; i < waveRings.length; i++) {
+            const w = waveRings[i];
+            const progress = ((state.phase / (Math.PI * 2)) * 0.85 + i / WAVE_COUNT) % 1;
+            const xPos = -0.205 + progress * 0.142;
+            w.mesh.position.set(xPos, 0, 0);
+            const rScale = 0.65 + progress * 0.55;
+            w.mesh.scale.set(1, rScale, rScale);
+            const fade = Math.sin(progress * Math.PI);
+            w.mat.opacity = fade * state.amplitude * 0.62;
+          }
+          for (const d of airDots) {
+            const waveOffset = Math.sin(kWave * (d.baseX + 0.052) - state.phase) * 0.0075 * state.amplitude;
+            d.mesh.position.set(d.baseX + waveOffset, d.y, d.z);
+          }
+        }
+
+        // Update animated induced current arrows
+        const showCurr = state.showCurrent && cMag > 0.05;
+        cableArrows.group.visible = showCurr;
+        coilArrows.group.visible = showCurr && state.coilOpacity > 0.01;
+        if (showCurr) {
+          cableArrows.update(state.current * 1.15, activeDt);
+          if (state.coilOpacity > 0.01) coilArrows.update(state.current * 1.15, activeDt);
+        }
+
+        // Update real-time oscilloscope waveform trace (~35 Hz sampling)
+        if (!state.frozen) {
+          oscSampleAccum += dt;
+          if (oscSampleAccum >= 0.028) {
+            oscSampleAccum = 0;
+            dispHistory.shift();
+            dispHistory.push(state.disp / MAX_DISP);
+            currHistory.shift();
+            currHistory.push(state.current);
+            drawOscilloscope();
+          }
+        }
+
+        // Update top-center HUD
+        const dispNorm = state.disp / MAX_DISP;
+        updateHUD({
+          fluxNorm: dispNorm,
+          fluxLabel: `${dispNorm >= 0 ? '+' : ''}${(state.disp * 1000).toFixed(1)} mm`,
+          dFlux: state.current,
+          current: state.current,
+          showCurrent: true,
+        });
+
+        // Dynamic teaching callout
+        const callout = document.getElementById('live-callout');
+        if (callout) {
+          if (state.frozen) {
+            callout.textContent = '❄️ 已定格：觀察振膜運動方向、垂直切割磁力線與感應電流之間的關係！';
+          } else if (cMag < 0.06) {
+            callout.textContent = '🔇 振膜靜止（速度為 0）→ 動圈沒有切割磁力線 → 感應電流為 0。';
+          } else if (state.current > 0) {
+            callout.textContent = '🔊 振膜向右壓縮 → 動圈順著磁隙向右切割磁力線 → 產生正向感應音訊電流！';
+          } else {
+            callout.textContent = '🔊 振膜向左彈回 → 動圈反向切割磁力線 → 感應音訊電流反轉！';
+          }
+        }
+      }
+
+      function renderControls(panel) {
+        panel.innerHTML = `
+          <div>
+            <div class="section-title">聲音輸入模式</div>
+            <div class="btn-row-3">
+              <button class="ctrl-btn ${state.mode === 'sine' ? 'active' : ''}" id="m8-mode-sine">單音正弦</button>
+              <button class="ctrl-btn ${state.mode === 'voice' ? 'active' : ''}" id="m8-mode-voice">人聲模擬</button>
+              <button class="ctrl-btn ${state.mode === 'manual' ? 'active' : ''}" id="m8-mode-manual">手動推拉</button>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="ctrl-btn ${state.running ? 'accent' : ''}" id="m8-play">${state.running ? '⏸ 暫停聲波' : '▶ 播放聲波'}</button>
+            <button class="ctrl-btn ${state.frozen ? 'warn' : ''}" id="m8-freeze">${state.frozen ? '▶ 解除定格' : '❄️ 凍結定格'}</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>音量（聲波振幅）</span>
+              <span class="val" id="m8-amp-val">${Math.round(state.amplitude * 100)}%</span>
+            </div>
+            <input type="range" id="m8-amp" min="0" max="1" step="0.02" value="${state.amplitude.toFixed(2)}" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>音高（振動頻率）</span>
+              <span class="val" id="m8-freq-val">${state.freq.toFixed(2)} Hz</span>
+            </div>
+            <input type="range" id="m8-freq" min="0.4" max="2.6" step="0.05" value="${state.freq.toFixed(2)}" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>手動振膜位移（可直接在 3D 拖曳）</span>
+              <span class="val" id="m8-disp-val">${(state.disp * 1000).toFixed(1)} mm</span>
+            </div>
+            <input type="range" id="m8-disp" min="-1" max="1" step="0.02" value="${(state.disp / MAX_DISP).toFixed(2)}" />
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>外殼透明度（剖面透視）</span>
+              <span class="val" id="m8-op-val">${Math.round(state.shellOpacity * 100)}%</span>
+            </div>
+            <input type="range" id="m8-op" min="0" max="1" step="0.02" value="${state.shellOpacity.toFixed(2)}" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>螺線管與振膜透明度</span>
+              <span class="val" id="m8-coil-op-val">${Math.round(state.coilOpacity * 100)}%</span>
+            </div>
+            <input type="range" id="m8-coil-op" min="0" max="1" step="0.02" value="${state.coilOpacity.toFixed(2)}" />
+          </div>
+
+          <div class="toggle-row">
+            <span>顯示聲波動畫</span>
+            <label class="switch">
+              <input type="checkbox" id="m8-show-sound" ${state.showSoundWave ? 'checked' : ''} />
+              <span class="track"></span>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <span>顯示感應電流箭頭</span>
+            <label class="switch">
+              <input type="checkbox" id="m8-show-curr" ${state.showCurrent ? 'checked' : ''} />
+              <span class="track"></span>
+            </label>
+          </div>
+        `;
+
+        const setMode = (m) => {
+          state.mode = m;
+          if (m !== 'manual') state.running = true;
+          renderControls(panel);
+        };
+        document.getElementById('m8-mode-sine').onclick = () => setMode('sine');
+        document.getElementById('m8-mode-voice').onclick = () => setMode('voice');
+        document.getElementById('m8-mode-manual').onclick = () => setMode('manual');
+
+        document.getElementById('m8-play').onclick = () => {
+          if (state.mode === 'manual') state.mode = 'sine';
+          state.running = !state.running;
+          state.frozen = false;
+          renderControls(panel);
+        };
+        document.getElementById('m8-freeze').onclick = () => {
+          state.frozen = !state.frozen;
+          renderControls(panel);
+        };
+        document.getElementById('m8-amp').oninput = (e) => {
+          state.amplitude = parseFloat(e.target.value);
+          document.getElementById('m8-amp-val').textContent = `${Math.round(state.amplitude * 100)}%`;
+        };
+        document.getElementById('m8-freq').oninput = (e) => {
+          state.freq = parseFloat(e.target.value);
+          document.getElementById('m8-freq-val').textContent = `${state.freq.toFixed(2)} Hz`;
+        };
+        document.getElementById('m8-disp').oninput = (e) => {
+          state.mode = 'manual';
+          state.frozen = false;
+          state.disp = parseFloat(e.target.value) * MAX_DISP;
+          document.getElementById('m8-disp-val').textContent = `${(state.disp * 1000).toFixed(1)} mm`;
+        };
+        document.getElementById('m8-op').oninput = (e) => {
+          state.shellOpacity = parseFloat(e.target.value);
+          document.getElementById('m8-op-val').textContent = `${Math.round(state.shellOpacity * 100)}%`;
+          applyMicShellOpacity();
+        };
+        document.getElementById('m8-coil-op').oninput = (e) => {
+          state.coilOpacity = parseFloat(e.target.value);
+          document.getElementById('m8-coil-op-val').textContent = `${Math.round(state.coilOpacity * 100)}%`;
+          applyMicCoilOpacity();
+        };
+        document.getElementById('m8-show-sound').onchange = (e) => {
+          state.showSoundWave = e.target.checked;
+        };
+        document.getElementById('m8-show-curr').onchange = (e) => {
+          state.showCurrent = e.target.checked;
+        };
+      }
+
+      const xAxis = new THREE.Vector3(1, 0, 0);
+      const diaphragmDrag = {
+        object: dragHitMesh,
+        mode: 'axis',
+        axisVec: xAxis,
+        min: -MAX_DISP,
+        max: MAX_DISP,
+        getVal: () => state.disp,
+        onDrag(val) {
+          state.mode = 'manual';
+          state.frozen = false;
+          state.disp = val;
+          const sl = document.getElementById('m8-disp');
+          const lb = document.getElementById('m8-disp-val');
+          if (sl) sl.value = (val / MAX_DISP).toFixed(2);
+          if (lb) lb.textContent = `${(val * 1000).toFixed(1)} mm`;
+        },
+      };
+
+      applyMicShellOpacity();
+      applyMicCoilOpacity();
+
+      return {
+        root,
+        defaultCam: [[0.04, 0.16, 0.34], [0.02, 0.082, 0.0]],
+        hint: '💡 提示：調整音量與音高觀察示波器波形變化，或直接拖曳 3D 振膜手動推拉！',
+        title: '單元 8：麥克風（動圈式話筒）原理',
+        bullets: [
+          '<strong>聲波推動振膜</strong>：聲音是空氣的疏密縱波，撞擊輕薄的<strong>振膜</strong>後，帶動黏在背後的<strong>動圈（音圈）</strong>前後振動。',
+          '<strong>電磁感應轉換</strong>：動圈套在固定<strong>永久磁鐵</strong>的環形磁隙中，前後振動時不斷切割輻射狀磁力線（磁通量改變），在線圈中感應出強弱與方向隨聲音同步變化的<strong>交流電訊號</strong>。',
+          '<strong>聲音越響或音調越高</strong>：振膜振幅越大或振動越快，磁通量變化率越大，示波器上的感應音訊電流也越強！'
+        ],
+        draggables: [diaphragmDrag],
+        renderControls,
+        update,
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // MODULE 9: Smartphone Wireless Charging (手機無線充電原理 — Qi 電磁感應)
+    // -------------------------------------------------------------------------
+    function buildModuleWireless() {
+      const root = new THREE.Group();
+      const PAD_H = 0.014;
+      const PHONE_BASE_Y = PAD_H + 0.0022;
+
+      const state = {
+        running: false,
+        frozen: false,
+        phase: 0.35,
+        freq: 1.20,           // 0.5 .. 2.5 Hz visual AC frequency
+        lift: 0.0,            // 0.0 .. 0.060 m above charging pad
+        offsetX: 0.0,         // -0.055 .. +0.055 m horizontal misalignment
+        padOpacity: 1.0,      // 0 .. 1 charging pad shell opacity
+        phoneOpacity: 1.0,    // 0 .. 1 smartphone shell & screen opacity
+        showCurrent: false,   // AC current arrows on tx & rx coils
+        battery: 42.0,        // 42% .. 100%
+        coupling: 1.0,        // 0 .. 1 magnetic coupling factor
+      };
+
+      // Helper: build flat Archimedes spiral curve in XZ plane at given y
+      function buildFlatSpiralCurve(yPos, rInner, rOuter, turns = 7, segs = 168) {
+        const pts = [];
+        for (let i = 0; i <= segs; i++) {
+          const u = i / segs;
+          const ang = u * turns * Math.PI * 2;
+          const r = rInner + (rOuter - rInner) * u;
+          pts.push(new THREE.Vector3(Math.cos(ang) * r, yPos, Math.sin(ang) * r));
+        }
+        return new THREE.CatmullRomCurve3(pts);
+      }
+
+      // Helper: rounded rectangle shape
+      function makeRoundedRectShape(w, h, r) {
+        const s = new THREE.Shape();
+        const x = -w / 2, y = -h / 2;
+        s.moveTo(x + r, y);
+        s.lineTo(x + w - r, y);
+        s.quadraticCurveTo(x + w, y, x + w, y + r);
+        s.lineTo(x + w, y + h - r);
+        s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        s.lineTo(x + r, y + h);
+        s.quadraticCurveTo(x, y + h, x, y + h - r);
+        s.lineTo(x, y + r);
+        s.quadraticCurveTo(x, y, x + r, y);
+        return s;
+      }
+
+      // --- 1. Wireless Charging Pad (Qi Base) ---
+      const padGroup = new THREE.Group();
+      root.add(padGroup);
+
+      const padShellMats = [];
+      const padBodyMat = new THREE.MeshStandardMaterial({
+        color: 0x1e2530,
+        roughness: 0.45,
+        metalness: 0.35,
+      });
+      const padTopMat = new THREE.MeshStandardMaterial({
+        color: 0x263040,
+        roughness: 0.62,
+        metalness: 0.15,
+      });
+      const padRimMat = new THREE.MeshStandardMaterial({
+        color: 0x64748b,
+        roughness: 0.28,
+        metalness: 0.78,
+      });
+      padShellMats.push(padBodyMat, padTopMat, padRimMat);
+
+      const padBody = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.071, PAD_H, 48), padBodyMat);
+      padBody.position.y = PAD_H / 2;
+      padBody.castShadow = true;
+      padBody.receiveShadow = true;
+      padGroup.add(padBody);
+
+      const padTopDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.064, 0.0014, 48), padTopMat);
+      padTopDisc.position.y = PAD_H + 0.0002;
+      padTopDisc.receiveShadow = true;
+      padGroup.add(padTopDisc);
+
+      const padRim = new THREE.Mesh(new THREE.TorusGeometry(0.0665, 0.0018, 12, 48), padRimMat);
+      padRim.rotation.x = Math.PI / 2;
+      padRim.position.y = PAD_H - 0.0008;
+      padGroup.add(padRim);
+
+      // Front status LED indicator on charging pad
+      const ledMat = new THREE.MeshStandardMaterial({
+        color: 0x334155,
+        emissive: 0x10b981,
+        emissiveIntensity: 0.0,
+        roughness: 0.2,
+      });
+      const ledMesh = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.0024, 0.0025), ledMat);
+      ledMesh.position.set(0, PAD_H * 0.48, 0.0695);
+      padGroup.add(ledMesh);
+
+      // USB-C power cord exiting rear (-Z)
+      const cordBoot = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.007, 0.014), padBodyMat);
+      cordBoot.position.set(0, 0.0055, -0.072);
+      padGroup.add(cordBoot);
+
+      const powerCord = buildWireTube([
+        [0, 0.005, -0.078],
+        [0, 0.004, -0.115],
+        [-0.022, 0.003, -0.155],
+        [-0.055, 0.003, -0.185],
+      ], 0x1e293b, 0.0022);
+      padGroup.add(powerCord.mesh);
+
+      // Internal Ferrite Shielding Disc + Transmitter Spiral Copper Coil (always visible!)
+      const ferriteMat = new THREE.MeshStandardMaterial({ color: 0x2c3442, roughness: 0.55, metalness: 0.45 });
+      const txFerrite = new THREE.Mesh(new THREE.CylinderGeometry(0.047, 0.047, 0.0022, 40), ferriteMat);
+      txFerrite.position.y = 0.0055;
+      padGroup.add(txFerrite);
+
+      const txCoilCurve = buildFlatSpiralCurve(0.0092, 0.015, 0.044, 7, 168);
+      const txCoilMat = new THREE.MeshStandardMaterial({
+        color: 0xd97736,
+        emissive: 0xff8c1a,
+        emissiveIntensity: 0.06,
+        roughness: 0.24,
+        metalness: 0.85,
+      });
+      const txCoilMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(txCoilCurve, 180, 0.00145, 8, false),
+        txCoilMat
+      );
+      padGroup.add(txCoilMesh);
+
+      const txArrows = createCurrentParticles([txCoilCurve], 7, 0.82);
+      padGroup.add(txArrows.group);
+
+      function applyPadOpacity() {
+        const op = state.padOpacity;
+        const vis = op > 0.01;
+        for (const m of padShellMats) {
+          m.opacity = op;
+          m.transparent = op < 0.99;
+          m.depthWrite = op >= 0.99;
+          m.needsUpdate = true;
+        }
+        padBody.visible = vis;
+        padTopDisc.visible = vis;
+        padRim.visible = vis;
+        cordBoot.visible = vis;
+      }
+
+      // --- 2. Latest iPhone Pro Assembly (Titanium Frame + Triple Pro Camera + iOS Dynamic Island Screen) ---
+      const phoneGroup = new THREE.Group();
+      phoneGroup.position.set(0, PHONE_BASE_Y, 0);
+      root.add(phoneGroup);
+
+      const phoneShellGroup = new THREE.Group();
+      phoneGroup.add(phoneShellGroup);
+
+      const phoneShellMats = [];
+      // Brushed Natural/Desert Titanium frame
+      const phoneFrameMat = new THREE.MeshStandardMaterial({
+        color: 0xc5bcb0,
+        roughness: 0.25,
+        metalness: 0.86,
+      });
+      // Matte textured titanium glass backplate
+      const phoneBackMat = new THREE.MeshStandardMaterial({
+        color: 0xa89f93,
+        roughness: 0.42,
+        metalness: 0.35,
+      });
+      // Ultra-thin glossy black front bezel
+      const phoneBezelMat = new THREE.MeshStandardMaterial({
+        color: 0x0a0c10,
+        roughness: 0.14,
+        metalness: 0.25,
+      });
+      // Pro camera plateau & sapphire lens rings
+      const camPlateauMat = new THREE.MeshStandardMaterial({
+        color: 0x9c9387,
+        roughness: 0.22,
+        metalness: 0.45,
+      });
+      const camRingMat = new THREE.MeshStandardMaterial({
+        color: 0xd0c7bc,
+        roughness: 0.18,
+        metalness: 0.90,
+      });
+      const camLensMat = new THREE.MeshStandardMaterial({
+        color: 0x090d18,
+        emissive: 0x1e294a,
+        emissiveIntensity: 0.28,
+        roughness: 0.06,
+        metalness: 0.88,
+      });
+      const camFlashMat = new THREE.MeshStandardMaterial({
+        color: 0xfef3c7,
+        roughness: 0.2,
+        metalness: 0.1,
+      });
+      phoneShellMats.push(phoneFrameMat, phoneBackMat, phoneBezelMat, camPlateauMat, camRingMat, camLensMat, camFlashMat);
+
+      const PHONE_W = 0.075;
+      const PHONE_L = 0.154;
+      const PHONE_T = 0.0082;
+      const PHONE_R = 0.0115;
+
+      // Flat-edge brushed Titanium unibody
+      const phoneShape = makeRoundedRectShape(PHONE_W, PHONE_L, PHONE_R);
+      const phoneBodyGeo = new THREE.ExtrudeGeometry(phoneShape, {
+        depth: PHONE_T,
+        bevelEnabled: true,
+        bevelThickness: 0.0008,
+        bevelSize: 0.0007,
+        bevelSegments: 3,
+        curveSegments: 20,
+      });
+      phoneBodyGeo.rotateX(Math.PI / 2);
+      const phoneBody = new THREE.Mesh(phoneBodyGeo, phoneFrameMat);
+      phoneBody.position.y = PHONE_T;
+      phoneBody.castShadow = true;
+      phoneBody.receiveShadow = true;
+      phoneShellGroup.add(phoneBody);
+
+      // Matte glass back panel (underside)
+      const backGeo = new THREE.ShapeGeometry(makeRoundedRectShape(PHONE_W - 0.0024, PHONE_L - 0.0024, PHONE_R - 0.001), 20);
+      backGeo.rotateX(Math.PI / 2);
+      const backMesh = new THREE.Mesh(backGeo, phoneBackMat);
+      backMesh.position.y = -0.0009;
+      phoneShellGroup.add(backMesh);
+
+      // Ultra-thin glossy black front bezel plate
+      const bezelGeo = new THREE.ShapeGeometry(makeRoundedRectShape(PHONE_W - 0.0016, PHONE_L - 0.0016, PHONE_R - 0.0008), 20);
+      bezelGeo.rotateX(-Math.PI / 2);
+      const bezelMesh = new THREE.Mesh(bezelGeo, phoneBezelMat);
+      bezelMesh.position.y = PHONE_T + 0.00095;
+      phoneShellGroup.add(bezelMesh);
+
+      // Side Titanium Hardware Buttons (Action, Vol+, Vol-, Side Power, Camera Control)
+      const addSideBtn = (x, z, len) => {
+        const b = new THREE.Mesh(new THREE.BoxGeometry(0.0018, 0.0024, len), phoneFrameMat);
+        b.position.set(x, PHONE_T * 0.5, z);
+        phoneShellGroup.add(b);
+      };
+      const halfW = PHONE_W / 2 + 0.0011;
+      addSideBtn(-halfW, -0.044, 0.0085); // Action Button
+      addSideBtn(-halfW, -0.027, 0.0135); // Volume Up
+      addSideBtn(-halfW, -0.010, 0.0135); // Volume Down
+      addSideBtn(halfW, -0.024, 0.0185);  // Side Power Button
+      addSideBtn(halfW, 0.026, 0.0145);   // Camera Control Button
+
+      // Pro Rear Triple-Camera Plateau (on underside top-back)
+      const camShape = makeRoundedRectShape(0.036, 0.038, 0.0085);
+      const camPlateauGeo = new THREE.ExtrudeGeometry(camShape, {
+        depth: 0.0014,
+        bevelEnabled: true,
+        bevelThickness: 0.0004,
+        bevelSize: 0.0004,
+        bevelSegments: 2,
+        curveSegments: 14,
+      });
+      camPlateauGeo.rotateX(Math.PI / 2);
+      const camPlateau = new THREE.Mesh(camPlateauGeo, camPlateauMat);
+      camPlateau.position.set(-0.014, -0.0009, -0.052);
+      phoneShellGroup.add(camPlateau);
+
+      // 3 iconic triangular Pro camera lenses + LiDAR + True Tone Flash
+      const lensPositions = [
+        [-0.0225, -0.0615],
+        [-0.0225, -0.0430],
+        [-0.0055, -0.0522],
+      ];
+      for (const [lx, lz] of lensPositions) {
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.0074, 0.0076, 0.0016, 24), camRingMat);
+        ring.position.set(lx, -0.0023, lz);
+        phoneShellGroup.add(ring);
+        const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.0061, 0.0061, 0.0017, 24), camLensMat);
+        glass.position.set(lx, -0.0024, lz);
+        phoneShellGroup.add(glass);
+      }
+      const flashDot = new THREE.Mesh(new THREE.CylinderGeometry(0.0026, 0.0026, 0.0012, 16), camFlashMat);
+      flashDot.position.set(-0.0055, -0.0021, -0.0625);
+      phoneShellGroup.add(flashDot);
+      const lidarDot = new THREE.Mesh(new THREE.CylinderGeometry(0.0024, 0.0024, 0.0012, 16), camLensMat);
+      lidarDot.position.set(-0.0055, -0.0021, -0.0418);
+      phoneShellGroup.add(lidarDot);
+
+      // Edge-to-Edge Rounded-Corner iPhone Pro OLED Screen (CanvasTexture 420 x 860)
+      const screenCanvas = document.createElement('canvas');
+      screenCanvas.width = 420;
+      screenCanvas.height = 860;
+      const screenCtx = screenCanvas.getContext('2d');
+      const screenTex = new THREE.CanvasTexture(screenCanvas);
+      screenTex.colorSpace = THREE.SRGBColorSpace;
+      screenTex.anisotropy = 8;
+
+      const screenMat = new THREE.MeshBasicMaterial({
+        map: screenTex,
+        transparent: true,
+        opacity: 1.0,
+      });
+      phoneShellMats.push(screenMat);
+
+      const SCR_W = PHONE_W - 0.0044;
+      const SCR_L = PHONE_L - 0.0044;
+      const screenGeo = new THREE.ShapeGeometry(makeRoundedRectShape(SCR_W, SCR_L, PHONE_R - 0.0020), 20);
+      // Normalize ShapeGeometry UVs from [-W/2..W/2, -L/2..L/2] to [0..1, 0..1]
+      const uvAttr = screenGeo.attributes.uv;
+      for (let i = 0; i < uvAttr.count; i++) {
+        uvAttr.setXY(i, (uvAttr.getX(i) + SCR_W / 2) / SCR_W, (uvAttr.getY(i) + SCR_L / 2) / SCR_L);
+      }
+      uvAttr.needsUpdate = true;
+      screenGeo.rotateX(-Math.PI / 2);
+      const screenMesh = new THREE.Mesh(screenGeo, screenMat);
+      screenMesh.position.y = PHONE_T + 0.00115;
+      phoneShellGroup.add(screenMesh);
+
+      // Internal Smartphone Receiver Coil + Lithium Battery Pack (always visible inside!)
+      const rxCoilCurve = buildFlatSpiralCurve(0.0030, 0.013, 0.034, 7, 168);
+      const rxCoilMat = new THREE.MeshStandardMaterial({
+        color: 0xe08238,
+        emissive: 0xffa020,
+        emissiveIntensity: 0.05,
+        roughness: 0.24,
+        metalness: 0.85,
+      });
+      const rxCoilMesh = new THREE.Mesh(
+        new THREE.TubeGeometry(rxCoilCurve, 180, 0.00120, 8, false),
+        rxCoilMat
+      );
+      phoneGroup.add(rxCoilMesh);
+
+      const rxArrows = createCurrentParticles([rxCoilCurve], 7, 0.74);
+      phoneGroup.add(rxArrows.group);
+
+      // Internal slim lithium battery module & rectifier IC
+      const battMat = new THREE.MeshStandardMaterial({ color: 0x164e3f, roughness: 0.45, metalness: 0.25 });
+      const battPack = new THREE.Mesh(new THREE.BoxGeometry(0.050, 0.0028, 0.034), battMat);
+      battPack.position.set(0, 0.0042, -0.050);
+      phoneGroup.add(battPack);
+
+      const icMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.35, metalness: 0.35 });
+      const icChip = new THREE.Mesh(new THREE.BoxGeometry(0.014, 0.0022, 0.014), icMat);
+      icChip.position.set(0, 0.0040, 0.048);
+      phoneGroup.add(icChip);
+
+      // Invisible generous grab box around smartphone for easy 3D vertical dragging
+      const phoneDragHit = new THREE.Mesh(
+        new THREE.BoxGeometry(PHONE_W + 0.012, PHONE_T + 0.016, PHONE_L + 0.012),
+        new THREE.MeshBasicMaterial({ visible: false })
+      );
+      phoneDragHit.position.y = PHONE_T * 0.5;
+      phoneGroup.add(phoneDragHit);
+
+      function applyPhoneOpacity() {
+        const op = state.phoneOpacity;
+        const vis = op > 0.01;
+        for (const m of phoneShellMats) {
+          m.opacity = op;
+          m.transparent = op < 0.99;
+          m.depthWrite = op >= 0.99;
+          m.needsUpdate = true;
+        }
+        phoneShellGroup.visible = vis;
+      }
+
+      let lastScreenKey = '';
+      function drawPhoneScreen(watts, pct, isCharging, animPhase) {
+        const pctInt = Math.round(pct);
+        const wStr = watts.toFixed(1);
+        const pulseStep = isCharging ? Math.floor((animPhase * 4) % 8) : 0;
+        const key = `${isCharging ? 1 : 0}_${pctInt}_${wStr}_${pulseStep}`;
+        if (key === lastScreenKey) return;
+        lastScreenKey = key;
+
+        const ctx = screenCtx;
+        const W = screenCanvas.width;
+        const H = screenCanvas.height;
+
+        // 1. iPhone Pro Titanium Silk-Wave Wallpaper
+        const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+        bgGrad.addColorStop(0.0, '#07090f');
+        bgGrad.addColorStop(0.45, '#131622');
+        bgGrad.addColorStop(1.0, '#080b12');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Warm Desert-Titanium & Sapphire luminous silk arcs
+        const g1 = ctx.createRadialGradient(W * 0.22, H * 0.36, 10, W * 0.25, H * 0.38, 250);
+        g1.addColorStop(0, 'rgba(214, 158, 98, 0.42)');
+        g1.addColorStop(0.55, 'rgba(138, 86, 48, 0.16)');
+        g1.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        const g2 = ctx.createRadialGradient(W * 0.82, H * 0.62, 12, W * 0.78, H * 0.60, 260);
+        g2.addColorStop(0, 'rgba(72, 132, 224, 0.34)');
+        g2.addColorStop(0.55, 'rgba(37, 74, 156, 0.14)');
+        g2.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. iOS Status Bar (Signal + 5G + Battery) & Dynamic Island Pill
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 18px "Segoe UI", -apple-system, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('5G', 32, 34);
+
+        // Top-right iOS Battery Pill
+        const bx = W - 78, by = 24;
+        ctx.strokeStyle = 'rgba(248, 250, 252, 0.72)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, 40, 20, 5);
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(248, 250, 252, 0.72)';
+        ctx.fillRect(bx + 42, by + 6, 3, 8);
+        ctx.fillStyle = isCharging ? '#30d158' : '#f8fafc';
+        ctx.beginPath();
+        ctx.roundRect(bx + 3, by + 3, Math.max(4, 34 * (pct / 100)), 14, 3);
+        ctx.fill();
+
+        // Dynamic Island black pill at top center
+        const diW = isCharging ? 156 : 124;
+        const diH = 34;
+        ctx.fillStyle = '#000000';
+        ctx.beginPath();
+        ctx.roundRect((W - diW) / 2, 17, diW, diH, 17);
+        ctx.fill();
+        // Subtle front camera lens dot inside Dynamic Island
+        ctx.fillStyle = '#111b33';
+        ctx.beginPath();
+        ctx.arc((W + diW) / 2 - 22, 34, 6, 0, Math.PI * 2);
+        ctx.fill();
+        if (isCharging) {
+          ctx.fillStyle = '#30d158';
+          ctx.font = '800 16px "Segoe UI", sans-serif';
+          ctx.textAlign = 'left';
+          ctx.fillText(`⚡ ${pctInt}%`, (W - diW) / 2 + 14, 35);
+        }
+
+        // 3. iOS Lock Screen Date & Large Clock
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(241, 245, 249, 0.88)';
+        ctx.font = '600 24px "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif';
+        ctx.fillText('12月22日 星期二', W / 2, 108);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx.font = '700 112px "Segoe UI", -apple-system, sans-serif';
+        ctx.fillText('09:41', W / 2, 198);
+
+        // 4. Apple MagSafe Emerald Wireless Charging Ring Animation
+        const cx = W / 2;
+        const cy = 445;
+        const ringR = 112;
+
+        // Soft emerald bloom behind ring when charging
+        if (isCharging) {
+          const bloom = ctx.createRadialGradient(cx, cy, ringR - 18, cx, cy, ringR + 46);
+          bloom.addColorStop(0, watts >= 10 ? 'rgba(48, 209, 88, 0.28)' : 'rgba(255, 159, 10, 0.24)');
+          bloom.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = bloom;
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringR + 46, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Background track ring
+        ctx.lineWidth = 14;
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // Active MagSafe progress ring
+        const ringColor = isCharging
+          ? (watts >= 10 ? '#30d158' : '#ff9f0a')
+          : 'rgba(148, 163, 184, 0.45)';
+        ctx.strokeStyle = ringColor;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, -Math.PI / 2, -Math.PI / 2 + (pct / 100) * Math.PI * 2);
+        ctx.stroke();
+
+        // Pulsing MagSafe outer ripple
+        if (isCharging) {
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = watts >= 10 ? 'rgba(48, 209, 88, 0.48)' : 'rgba(255, 159, 10, 0.45)';
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringR + 14 + Math.sin(animPhase * 3) * 4, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+
+        // Center MagSafe Lightning Bolt + Percentage
+        ctx.fillStyle = isCharging ? (watts >= 10 ? '#30d158' : '#ff9f0a') : '#64748b';
+        ctx.font = '900 50px "Segoe UI", sans-serif';
+        ctx.fillText(isCharging ? '⚡' : '—', cx, cy - 26);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '700 52px "Segoe UI", -apple-system, sans-serif';
+        ctx.fillText(`${pctInt}%`, cx, cy + 36);
+
+        // Glassmorphic live wattage pill below ring
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.11)';
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.22)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(54, 608, W - 108, 92, 24);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isCharging ? (watts >= 10 ? '#4ade80' : '#fbbf24') : '#cbd5e1';
+        ctx.font = '700 26px "Segoe UI", "PingFang TC", "Microsoft JhengHei", sans-serif';
+        const statusTxt = !state.running
+          ? '充電盤未通電'
+          : (watts >= 10 ? 'MagSafe 無線快充中' : (watts >= 1.5 ? '弱耦合慢充中' : '距離過遠／未對準'));
+        ctx.fillText(statusTxt, cx, 640);
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = '700 24px "Segoe UI", sans-serif';
+        ctx.fillText(`接收功率 ${wStr} W`, cx, 676);
+
+        // 5. Classic iOS Bottom Lock Screen Buttons (Flashlight & Camera) + Home Indicator
+        const drawLockBtn = (bx0, icon) => {
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.beginPath();
+          ctx.arc(bx0, H - 78, 28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '24px "Segoe UI Emoji", sans-serif';
+          ctx.fillText(icon, bx0, H - 77);
+        };
+        drawLockBtn(68, '🔦');
+        drawLockBtn(W - 68, '📷');
+
+        // Home Indicator bar
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ctx.beginPath();
+        ctx.roundRect((W - 148) / 2, H - 22, 148, 6, 3);
+        ctx.fill();
+
+        screenTex.needsUpdate = true;
+      }
+      drawPhoneScreen(0, state.battery, false, 0);
+
+      // --- 3. 3D Alternating Toroidal Magnetic Field Lines (Pad -> Phone) ---
+      const fieldGroup = new THREE.Group();
+      root.add(fieldGroup);
+
+      const fieldTubeMat = new THREE.MeshBasicMaterial({ color: 0x3b82f6, transparent: true, opacity: 0.72 });
+      const fieldConeMat = new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.90 });
+      const fieldCones = [];
+      const coneGeo = new THREE.ConeGeometry(0.0024, 0.0056, 8);
+      const upAxis = new THREE.Vector3(0, 1, 0);
+
+      const loopCount = 8;
+      for (let i = 0; i < loopCount; i++) {
+        const ang = (i / loopCount) * Math.PI * 2 + Math.PI / 8;
+        const ca = Math.cos(ang);
+        const sa = Math.sin(ang);
+        // Closed-looking dipole arch rising through center of TX/RX coils and returning outside
+        const pts = [
+          new THREE.Vector3(ca * 0.012, 0.006, sa * 0.012),
+          new THREE.Vector3(ca * 0.014, 0.032, sa * 0.014),
+          new THREE.Vector3(ca * 0.030, 0.056, sa * 0.030),
+          new THREE.Vector3(ca * 0.056, 0.044, sa * 0.056),
+          new THREE.Vector3(ca * 0.062, 0.016, sa * 0.062),
+          new THREE.Vector3(ca * 0.044, 0.004, sa * 0.044),
+        ];
+        const curve = new THREE.CatmullRomCurve3(pts);
+        const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 32, 0.00075, 6, false), fieldTubeMat);
+        fieldGroup.add(tube);
+
+        for (const u of [0.22, 0.74]) {
+          const p = curve.getPointAt(u);
+          const t = curve.getTangentAt(u).normalize();
+          const cone = new THREE.Mesh(coneGeo, fieldConeMat);
+          cone.position.copy(p);
+          fieldGroup.add(cone);
+          fieldCones.push({ mesh: cone, tangent: t });
+        }
+      }
+
+      // --- 4. Receiver Coil Flux Highlight Disc (toggled by global 磁通量) ---
+      const fluxGroup = new THREE.Group();
+      phoneGroup.add(fluxGroup);
+
+      const fluxDiscMat = new THREE.MeshBasicMaterial({
+        color: 0xf59e0b,
+        transparent: true,
+        opacity: 0.45,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+      });
+      const fluxDisc = new THREE.Mesh(new THREE.CircleGeometry(0.035, 40), fluxDiscMat);
+      fluxDisc.rotation.x = -Math.PI / 2;
+      fluxDisc.position.y = 0.0036;
+      fluxGroup.add(fluxDisc);
+
+      themeCallbacks.push((isDark) => {
+        fieldTubeMat.color.setHex(isDark ? 0x60a5fa : 0x1d4ed8);
+        fieldConeMat.color.setHex(isDark ? 0x93c5fd : 0x2563eb);
+      });
+
+      function update(dt) {
+        const activeDt = state.frozen ? 0 : dt;
+        if (state.running && !state.frozen) {
+          state.phase += activeDt * Math.PI * 2 * state.freq;
+        }
+
+        // Apply smartphone position (lift height + horizontal offset)
+        phoneGroup.position.set(state.offsetX, PHONE_BASE_Y + state.lift, 0);
+
+        // Compute realistic magnetic coupling factor k based on lift height & horizontal alignment
+        const liftFactor = Math.exp(-state.lift / 0.022);
+        const alignFactor = Math.exp(-(state.offsetX * state.offsetX) / (0.034 * 0.034));
+        const coupling = liftFactor * alignFactor;
+        state.coupling = coupling;
+
+        // Instantaneous AC quantities:
+        // Transmitter current I_tx ~ sin(phase), Magnetic Flux Phi ~ k * sin(phase),
+        // Faraday's law: Receiver induced current I_rx ~ -dPhi/dt ~ -k * cos(phase)
+        const txCurr = state.running ? Math.sin(state.phase) : 0;
+        const fluxInst = state.running ? coupling * Math.sin(state.phase) : 0;
+        const rxCurr = state.running ? -coupling * Math.cos(state.phase) : 0;
+        const watts = state.running ? 15.0 * coupling * coupling : 0.0;
+        const isCharging = state.running && watts >= 1.5;
+
+        // Slowly charge battery while coupled
+        if (isCharging && !state.frozen) {
+          state.battery = Math.min(100.0, state.battery + activeDt * (watts / 15.0) * 1.6);
+        }
+
+        // Status LED & coil glow
+        if (!state.running) {
+          ledMat.color.setHex(0x334155);
+          ledMat.emissiveIntensity = 0.0;
+        } else if (isCharging) {
+          ledMat.color.setHex(0x10b981);
+          ledMat.emissive.setHex(0x10b981);
+          ledMat.emissiveIntensity = 0.85 + 0.35 * Math.abs(txCurr);
+        } else {
+          ledMat.color.setHex(0xf59e0b);
+          ledMat.emissive.setHex(0xf59e0b);
+          ledMat.emissiveIntensity = 0.55;
+        }
+        txCoilMat.emissiveIntensity = 0.06 + Math.abs(txCurr) * 0.55;
+        rxCoilMat.emissiveIntensity = 0.05 + Math.abs(rxCurr) * 0.65;
+
+        // Update alternating 3D magnetic field lines
+        const showField = appState.showFieldLines && state.running;
+        fieldGroup.visible = showField;
+        if (showField) {
+          const bMag = Math.abs(txCurr);
+          const dirSign = txCurr >= 0 ? 1 : -1;
+          fieldTubeMat.opacity = 0.14 + bMag * 0.68;
+          fieldConeMat.opacity = 0.18 + bMag * 0.80;
+          const tmpT = new THREE.Vector3();
+          for (const fc of fieldCones) {
+            tmpT.copy(fc.tangent).multiplyScalar(dirSign);
+            fc.mesh.quaternion.setFromUnitVectors(upAxis, tmpT);
+            fc.mesh.visible = bMag > 0.08;
+          }
+        }
+
+        // Update receiver flux highlight disc
+        const showFlux = appState.showFlux && state.running && coupling > 0.06;
+        fluxGroup.visible = showFlux;
+        if (showFlux) {
+          fluxDiscMat.color.setHex(fluxInst >= 0 ? 0xf59e0b : 0x06b6d4);
+          fluxDiscMat.opacity = 0.10 + Math.abs(fluxInst) * 0.58;
+        }
+
+        // Update AC current arrows on TX and RX coils
+        const showTxCurr = state.showCurrent && state.running && Math.abs(txCurr) > 0.06;
+        const showRxCurr = state.showCurrent && state.running && Math.abs(rxCurr) > 0.06;
+        txArrows.group.visible = showTxCurr;
+        rxArrows.group.visible = showRxCurr;
+        if (showTxCurr) txArrows.update(txCurr * 1.1, activeDt);
+        if (showRxCurr) rxArrows.update(rxCurr * 1.1, activeDt);
+
+        // Update smartphone live charging screen
+        drawPhoneScreen(watts, state.battery, isCharging, state.phase);
+
+        // Update top-center HUD
+        updateHUD({
+          fluxNorm: fluxInst,
+          fluxLabel: state.running ? `耦合度 ${Math.round(coupling * 100)}%` : '未通電',
+          dFlux: rxCurr,
+          current: rxCurr,
+          showCurrent: true,
+        });
+
+        // Dynamic teaching callout
+        const callout = document.getElementById('live-callout');
+        if (callout) {
+          if (!state.running) {
+            callout.textContent = '⏸ 充電盤尚未通電：請點擊右側「開啟無線充電」，觀察交變磁場如何隔空傳遞能量。';
+          } else if (state.frozen) {
+            callout.textContent = '❄️ 已定格：觀察發射線圈交變磁力線穿過手機接收線圈的瞬間方向與感應電流！';
+          } else if (watts >= 10) {
+            callout.textContent = `⚡ 最佳對準（${watts.toFixed(1)} W）：發射線圈交變磁場高度穿透手機接收線圈，產生強大感應電流為電池充電！`;
+          } else if (watts >= 1.5) {
+            callout.textContent = `🔋 磁耦合減弱（${watts.toFixed(1)} W）：手機離充電盤較遠或偏離中心，穿過接收線圈的磁通量變小，充電效率下降。`;
+          } else {
+            callout.textContent = '⚠️ 無法充電：距離過遠或偏移過大，磁力線幾乎無法穿過手機接收線圈，感應電流趨近於 0。';
+          }
+        }
+      }
+
+      function renderControls(panel) {
+        panel.innerHTML = `
+          <div class="btn-row">
+            <button class="ctrl-btn ${state.running ? 'accent' : ''}" id="m9-power">${state.running ? '⏸ 關閉電源' : '⚡ 開啟無線充電'}</button>
+            <button class="ctrl-btn ${state.frozen ? 'warn' : ''}" id="m9-freeze">${state.frozen ? '▶ 解除定格' : '❄️ 凍結定格'}</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>交流電頻率（慢動作）</span>
+              <span class="val" id="m9-freq-val">${state.freq.toFixed(2)} Hz</span>
+            </div>
+            <input type="range" id="m9-freq" min="0.5" max="2.5" step="0.05" value="${state.freq.toFixed(2)}" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>手機懸空高度（可 3D 上下拖曳）</span>
+              <span class="val" id="m9-lift-val">${(state.lift * 100).toFixed(1)} cm</span>
+            </div>
+            <input type="range" id="m9-lift" min="0" max="0.060" step="0.002" value="${state.lift.toFixed(3)}" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>水平偏移（線圈對準度）</span>
+              <span class="val" id="m9-off-val">${(state.offsetX * 100).toFixed(1)} cm</span>
+            </div>
+            <input type="range" id="m9-off" min="-0.055" max="0.055" step="0.002" value="${state.offsetX.toFixed(3)}" />
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>充電盤外殼透明度</span>
+              <span class="val" id="m9-pad-op-val">${Math.round(state.padOpacity * 100)}%</span>
+            </div>
+            <input type="range" id="m9-pad-op" min="0" max="1" step="0.02" value="${state.padOpacity.toFixed(2)}" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-header">
+              <span>手機外殼透明度</span>
+              <span class="val" id="m9-phone-op-val">${Math.round(state.phoneOpacity * 100)}%</span>
+            </div>
+            <input type="range" id="m9-phone-op" min="0" max="1" step="0.02" value="${state.phoneOpacity.toFixed(2)}" />
+          </div>
+
+          <div class="toggle-row">
+            <span>顯示感應電流箭頭</span>
+            <label class="switch">
+              <input type="checkbox" id="m9-show-curr" ${state.showCurrent ? 'checked' : ''} />
+              <span class="track"></span>
+            </label>
+          </div>
+        `;
+
+        document.getElementById('m9-power').onclick = () => {
+          state.running = !state.running;
+          state.frozen = false;
+          renderControls(panel);
+        };
+        document.getElementById('m9-freeze').onclick = () => {
+          state.frozen = !state.frozen;
+          renderControls(panel);
+        };
+        document.getElementById('m9-freq').oninput = (e) => {
+          state.freq = parseFloat(e.target.value);
+          document.getElementById('m9-freq-val').textContent = `${state.freq.toFixed(2)} Hz`;
+        };
+        document.getElementById('m9-lift').oninput = (e) => {
+          state.lift = parseFloat(e.target.value);
+          document.getElementById('m9-lift-val').textContent = `${(state.lift * 100).toFixed(1)} cm`;
+        };
+        document.getElementById('m9-off').oninput = (e) => {
+          state.offsetX = parseFloat(e.target.value);
+          document.getElementById('m9-off-val').textContent = `${(state.offsetX * 100).toFixed(1)} cm`;
+        };
+        document.getElementById('m9-pad-op').oninput = (e) => {
+          state.padOpacity = parseFloat(e.target.value);
+          document.getElementById('m9-pad-op-val').textContent = `${Math.round(state.padOpacity * 100)}%`;
+          applyPadOpacity();
+        };
+        document.getElementById('m9-phone-op').oninput = (e) => {
+          state.phoneOpacity = parseFloat(e.target.value);
+          document.getElementById('m9-phone-op-val').textContent = `${Math.round(state.phoneOpacity * 100)}%`;
+          applyPhoneOpacity();
+        };
+        document.getElementById('m9-show-curr').onchange = (e) => {
+          state.showCurrent = e.target.checked;
+        };
+      }
+
+      const yAxis = new THREE.Vector3(0, 1, 0);
+      const phoneDrag = {
+        object: phoneDragHit,
+        mode: 'axis',
+        axisVec: yAxis,
+        min: 0.0,
+        max: 0.060,
+        getVal: () => state.lift,
+        onDrag(val) {
+          state.lift = val;
+          const sl = document.getElementById('m9-lift');
+          const lb = document.getElementById('m9-lift-val');
+          if (sl) sl.value = val.toFixed(3);
+          if (lb) lb.textContent = `${(val * 100).toFixed(1)} cm`;
+        },
+      };
+
+      applyPadOpacity();
+      applyPhoneOpacity();
+
+      return {
+        root,
+        defaultCam: [[0.14, 0.21, 0.24], [0, 0.032, 0]],
+        hint: '💡 提示：調低充電盤與手機外殼透明度可看到雙平面螺旋線圈，或直接上下拖曳手機觀察充電功率變化！',
+        title: '單元 9：手機無線充電原理',
+        bullets: [
+          '<strong>發射端（充電盤）</strong>：內部平面螺旋銅線圈通入高頻<strong>交流電</strong>，在上方空間產生快速交變的磁場。',
+          '<strong>接收端（手機背蓋內）</strong>：交變磁場穿透手機背蓋內的接收線圈，使磁通量不斷改變，依<strong>法拉第電磁感應定律</strong>感應出交流電，經整流電路轉為直流電充入電池。',
+          '<strong>距離與對準度影響</strong>：將手機<strong>往上提起</strong>或<strong>水平偏離中心</strong>時，穿過接收線圈的磁通量劇減，無線充電功率會迅速下降甚至中斷！'
+        ],
+        draggables: [phoneDrag],
+        renderControls,
+        update,
+      };
+    }
+
     // =========================================================================
     // 6. Camera Presets, HUD Updater & Module Switching
     // =========================================================================
@@ -5853,30 +7716,80 @@
       return true;
     }
 
+    const activePointers = new Set();
+    let activeDragPointerId = null;
+    let lastEmptyTapTime = 0;
+    let lastEmptyTapX = 0;
+    let lastEmptyTapY = 0;
+
+    function endActiveDrag() {
+      if (!activeDrag) return;
+      if (activeDrag.highlightMat) {
+        activeDrag.highlightMat.emissiveIntensity = activeDrag.mode === 'scale' ? 0.25 : 0.18;
+      }
+      if (activeDragPointerId !== null && renderer.domElement.hasPointerCapture?.(activeDragPointerId)) {
+        try { renderer.domElement.releasePointerCapture(activeDragPointerId); } catch (_) {}
+      }
+      activeDrag = null;
+      activeDragPointerId = null;
+      controls.enabled = true;
+      container.classList.remove('dragging');
+    }
+
+    // Use capture phase so direct 3D object dragging / cooktop touch buttons intercept BEFORE OrbitControls
     renderer.domElement.addEventListener('pointerdown', (e) => {
+      activePointers.add(e.pointerId);
+
+      // Multi-touch (2+ fingers): immediately release any 1-finger 3D drag so 2-finger pinch-zoom & pan works smoothly!
+      if (activePointers.size >= 2) {
+        if (activeDrag) endActiveDrag();
+        return;
+      }
+
       const mod = modules[appState.activeMod];
-      if (!mod || !mod.draggables.length) return;
       updatePointer(e);
       raycaster.setFromCamera(pointer, camera);
 
       let best = null;
       let bestDist = Infinity;
-      for (const d of mod.draggables) {
-        if (!d.object || !isObjectTreeVisible(d.object)) continue;
-        const hits = raycaster.intersectObject(d.object, true);
-        if (hits.length > 0 && hits[0].distance < bestDist) {
-          bestDist = hits[0].distance;
-          best = d;
+      if (mod && mod.draggables.length) {
+        for (const d of mod.draggables) {
+          if (!d.object || !isObjectTreeVisible(d.object)) continue;
+          const hits = raycaster.intersectObject(d.object, true);
+          if (hits.length > 0 && hits[0].distance < bestDist) {
+            bestDist = hits[0].distance;
+            best = d;
+          }
         }
       }
-      if (!best) return;
 
+      if (!best) {
+        // Double-tap on empty background resets camera smoothly to default view (great for big touchscreens!)
+        if (e.pointerType === 'touch') {
+          const now = performance.now();
+          const dist = Math.hypot(e.clientX - lastEmptyTapX, e.clientY - lastEmptyTapY);
+          if (now - lastEmptyTapTime < 340 && dist < 44 && mod && mod.defaultCam) {
+            moveCamera(mod.defaultCam[0], mod.defaultCam[1]);
+            lastEmptyTapTime = 0;
+          } else {
+            lastEmptyTapTime = now;
+            lastEmptyTapX = e.clientX;
+            lastEmptyTapY = e.clientY;
+          }
+        }
+        return;
+      }
+
+      // Stop OrbitControls from also starting a rotate on this same pointerdown
+      e.stopImmediatePropagation();
       activeDrag = best;
+      activeDragPointerId = e.pointerId;
       controls.enabled = false;
       if (best.mode === 'click') {
         if (best.onClick) best.onClick();
         return;
       }
+      try { renderer.domElement.setPointerCapture(e.pointerId); } catch (_) {}
       container.classList.add('dragging');
       if (best.highlightMat) best.highlightMat.emissiveIntensity = 0.75;
 
@@ -5909,11 +7822,12 @@
         raycaster.ray.intersectPlane(dragPlane, hitPt);
         dragStartOffsetX = wp.x - hitPt.x;
       }
-    });
+    }, { capture: true });
 
     window.addEventListener('pointermove', (e) => {
-      updatePointer(e);
       if (activeDrag) {
+        if (activeDragPointerId !== null && e.pointerId !== activeDragPointerId) return;
+        updatePointer(e);
         if (activeDrag.mode === 'click') return;
         if (activeDrag.mode === 'rotate') {
           const deltaPx = activeDrag.dragDir === 'y'
@@ -5943,6 +7857,10 @@
         }
         return;
       }
+
+      // Skip hover raycasting for touch pointers to keep touchscreen interactions 60fps
+      if (e.pointerType === 'touch') return;
+      updatePointer(e);
 
       // Hover highlight & cursor feedback
       const mod = modules[appState.activeMod];
@@ -5988,16 +7906,17 @@
       container.classList.toggle('hover-click', !!hoveredDrag && hoveredDrag.mode === 'click');
     });
 
-    window.addEventListener('pointerup', () => {
-      if (activeDrag) {
-        if (activeDrag.highlightMat) {
-          activeDrag.highlightMat.emissiveIntensity = activeDrag.mode === 'scale' ? 0.25 : 0.18;
-        }
-        activeDrag = null;
-        controls.enabled = true;
-        container.classList.remove('dragging');
+    function onPointerEnd(e) {
+      activePointers.delete(e.pointerId);
+      if (activeDrag && (activeDragPointerId === null || e.pointerId === activeDragPointerId)) {
+        endActiveDrag();
       }
-    });
+      if (activePointers.size === 0 && !activeDrag) {
+        controls.enabled = true;
+      }
+    }
+    window.addEventListener('pointerup', onPointerEnd);
+    window.addEventListener('pointercancel', onPointerEnd);
 
     // =========================================================================
     // 8. Bootstrap & Animation Loop
@@ -6011,6 +7930,8 @@
     modules.motional = buildModuleMotional();
     modules.eddy = buildModuleEddy();
     modules.cooker = buildModuleCooker();
+    modules.mic = buildModuleMic();
+    modules.wireless = buildModuleWireless();
 
     for (const m of Object.values(modules)) {
       m.root.visible = false;
